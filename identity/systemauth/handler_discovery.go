@@ -70,8 +70,13 @@ type OpenIDConfigOutput struct {
 	Body OpenIDConfiguration
 }
 
-func (s *Server) openIDConfigHandler(_ context.Context, _ *OpenIDConfigInput) (*OpenIDConfigOutput, error) {
-	return &OpenIDConfigOutput{Body: s.OpenIDConfiguration()}, nil
+func (s *Server) openIDConfigHandler(ctx context.Context, _ *OpenIDConfigInput) (*OpenIDConfigOutput, error) {
+	config := s.OpenIDConfiguration()
+	// While sign-in mail is halted (ADR-025), email is not offered.
+	if s.social != nil && s.social.email != nil && s.mail.signInHalted(ctx) != nil {
+		config.SignInMethodsSupported = slices.DeleteFunc(config.SignInMethodsSupported, func(m string) bool { return m == emailLoginProvider })
+	}
+	return &OpenIDConfigOutput{Body: config}, nil
 }
 
 // OpenIDConfiguration returns the OpenID Provider configuration served at

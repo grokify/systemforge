@@ -129,7 +129,7 @@ func (sl *socialLogin) canVerifyEmail(login ExternalLogin) bool {
 // message was sent.
 func (sl *socialLogin) startEmailVerification(ctx context.Context, w http.ResponseWriter, r *http.Request, login ExternalLogin, redirectURL string) {
 	logger := LoggerFromContext(ctx)
-	decision := sl.mail.allowSend(w, r, login.Email)
+	decision := sl.allowSignInMail(w, r, login.Email)
 	if decision == sendRefused || decision == sendFailed {
 		return
 	}
@@ -354,7 +354,7 @@ func (sl *socialLogin) handleVerifyEmailResend(w http.ResponseWriter, r *http.Re
 	if !ok {
 		return
 	}
-	decision := sl.mail.allowSend(w, r, t.Email)
+	decision := sl.allowSignInMail(w, r, t.Email)
 	if decision == sendRefused || decision == sendFailed {
 		return
 	}

@@ -1131,6 +1131,44 @@
           ],
           "description": "Limit on messages one client address may cause (default 20 per hour)"
         },
+        "sign_in_budget": {
+          "properties": {
+            "per_hour": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Sign-in messages allowed per hour (0: no hourly bound)"
+            },
+            "per_day": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Sign-in messages allowed per day (0: no daily bound)"
+            },
+            "alert": {
+              "properties": {
+                "email": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "description": "Addresses mailed when sign-in mail halts"
+                },
+                "webhook_url": {
+                  "type": "string",
+                  "description": "Incoming webhook posted to when sign-in mail halts (use env var expansion)"
+                }
+              },
+              "additionalProperties": false,
+              "type": "object",
+              "description": "Where a halt is reported"
+            }
+          },
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "alert"
+          ],
+          "description": "Deployment-wide budget for sign-in mail; using it up halts sign-in mail and alerts"
+        },
         "smtp": {
           "properties": {
             "host": {

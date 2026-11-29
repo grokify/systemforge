@@ -70,6 +70,8 @@ type Server struct {
 	mailSender         omnimail.Sender
 	mail               *mailer
 	verificationTokens VerificationTokenStore
+	mailHalts          MailHaltStore
+	mailHaltHandler    MailHaltHandler
 }
 
 // Option configures a Server.

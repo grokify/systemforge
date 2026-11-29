@@ -508,7 +508,7 @@ func (sl *socialLogin) handleChooser(w http.ResponseWriter, r *http.Request) {
 		}
 		links = append(links, link{Name: name, URL: startURL(p, returnTo)})
 	}
-	if sl.email != nil {
+	if sl.emailAvailable(r.Context()) {
 		links = append(links, link{Name: "Email", URL: startURL(emailLoginProvider, returnTo)})
 	}
 	// A login started by an authorization request names the client.
@@ -905,7 +905,7 @@ const IDPHintParam = "idp_hint"
 func (p *socialSessionProvider) RedirectToLogin(returnURL string) string {
 	if u, err := url.Parse(returnURL); err == nil {
 		if hint := u.Query().Get(IDPHintParam); hint != "" {
-			if _, ok := p.social.connectors[hint]; ok || (hint == emailLoginProvider && p.social.email != nil) {
+			if _, ok := p.social.connectors[hint]; ok || (hint == emailLoginProvider && p.social.emailAvailable(context.Background())) {
 				return startURL(hint, returnURL)
 			}
 		}

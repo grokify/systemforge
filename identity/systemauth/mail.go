@@ -89,6 +89,11 @@ type MailConfig struct {
 	// cause to be sent. Default: 20 an hour.
 	PerClient *RateLimitRule `json:"per_client,omitempty" yaml:"per_client,omitempty" jsonschema:"description=Limit on messages one client address may cause (default 20 per hour)"`
 
+	// SignInBudget bounds the sign-in mail the whole deployment sends
+	// (ADR-025). Using it up halts sign-in mail until an operator clears
+	// the halt, and alerts. Without it there is no deployment-wide bound.
+	SignInBudget *SignInBudgetConfig `json:"sign_in_budget,omitempty" yaml:"sign_in_budget,omitempty" jsonschema:"description=Deployment-wide budget for sign-in mail; using it up halts sign-in mail and alerts"`
+
 	// SMTP configures the smtp provider.
 	SMTP *SMTPMailConfig `json:"smtp,omitempty" yaml:"smtp,omitempty" jsonschema:"description=SMTP server (provider smtp)"`
 
@@ -176,6 +181,9 @@ func (c *MailConfig) validate() error {
 		return err
 	}
 	if err := c.PerClient.validate("mail.per_client"); err != nil {
+		return err
+	}
+	if err := c.SignInBudget.validate(); err != nil {
 		return err
 	}
 	if c.Provider == MailProviderSMTP {
@@ -358,6 +366,18 @@ type mailer struct {
 	perAddress ratelimit.Limit
 	perClient  ratelimit.Limit
 	clientIP   func(*http.Request) string
+
+	// budget is the deployment-wide budget for sign-in mail; nil without
+	// one.
+	budget *signInBudget
+}
+
+// signInHalted returns the standing halt of sign-in mail, or nil.
+func (m *mailer) signInHalted(ctx context.Context) *MailHalt {
+	if m == nil || m.budget == nil {
+		return nil
+	}
+	return m.budget.halted(ctx)
 }
 
 // newMailer builds the mailer for cfg, or nil when mail is not configured.
@@ -531,7 +551,27 @@ func (s *Server) setupMail() error {
 	}
 	s.mail = m
 	s.ensureVerificationTokens()
+	if budget := s.config.Mail.SignInBudget; budget != nil {
+		s.ensureMailHalts()
+		if m.budget, err = newSignInBudget(s, m, budget); err != nil {
+			return err
+		}
+	}
 	return nil
+}
+
+// ensureMailHalts gives the server a mail halt store when it has none: the
+// database with Ent storage, otherwise memory (one instance).
+func (s *Server) ensureMailHalts() {
+	if s.mailHalts != nil {
+		return
+	}
+	if es, ok := s.storage.(*EntStorage); ok {
+		s.mailHalts = NewEntMailHaltStore(es.db)
+		return
+	}
+	s.logger.Warn("mail halts kept in memory; a halt of sign-in mail is forgotten on restart and not seen by other instances")
+	s.mailHalts = NewMemoryMailHaltStore()
 }
 
 // ensureVerificationTokens gives the server a verification token store when

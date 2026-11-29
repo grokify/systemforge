@@ -268,6 +268,10 @@ func (sl *socialLogin) handleEmailLoginPage(w http.ResponseWriter, r *http.Reque
 		http.Error(w, "invalid return_to", http.StatusBadRequest)
 		return
 	}
+	if sl.mail.signInHalted(r.Context()) != nil {
+		sl.renderMailHalted(w, r)
+		return
+	}
 	if err := sl.keepInviteCode(w, r); err != nil {
 		LoggerFromContext(r.Context()).Error("keeping invite code", "error", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -380,7 +384,7 @@ func (sl *socialLogin) handleEmailLoginRequest(w http.ResponseWriter, r *http.Re
 		})
 		return
 	}
-	decision := sl.mail.allowSend(w, r, email)
+	decision := sl.allowSignInMail(w, r, email)
 	if decision == sendRefused || decision == sendFailed {
 		return
 	}
@@ -590,7 +594,7 @@ func (sl *socialLogin) handleEmailCodeResend(w http.ResponseWriter, r *http.Requ
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	decision := sl.mail.allowSend(w, r, t.Email)
+	decision := sl.allowSignInMail(w, r, t.Email)
 	if decision == sendRefused || decision == sendFailed {
 		return
 	}

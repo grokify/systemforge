@@ -187,6 +187,9 @@ func (c *Config) resolveSecrets(ctx context.Context, r *secrets.Resolver) (err e
 		e.expand(&c.Mail.SMTP.Username)
 		e.expandWhole(&c.Mail.SMTP.Password)
 	}
+	if c.Mail != nil && c.Mail.SignInBudget != nil && c.Mail.SignInBudget.Alert != nil {
+		e.expandWhole(&c.Mail.SignInBudget.Alert.WebhookURL)
+	}
 
 	// Signing and verification keys, token and DPoP secrets
 	e.expand(&c.Keys.KeyID)
