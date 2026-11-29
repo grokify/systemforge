@@ -13,6 +13,7 @@ import (
 	"github.com/plexusone/systemforge/identity/serviceaccount/serviceaccountcmd"
 	"github.com/plexusone/systemforge/identity/signupgate/signupcmd"
 	"github.com/plexusone/systemforge/identity/systemauth"
+	"github.com/plexusone/systemforge/identity/systemauth/mailcmd"
 	"github.com/plexusone/systemforge/identity/systemauthsvc"
 )
 
@@ -44,6 +45,12 @@ func newCodeCmd(opts *options) *cobra.Command {
 // configured database.
 func newAllowanceCmd(opts *options) *cobra.Command {
 	return signupcmd.AllowanceCommand(openDatabase(opts))
+}
+
+// newMailCmd builds "systemauth mail" (mailcmd) over the configured
+// database: the halt of sign-in mail (ADR-025).
+func newMailCmd(opts *options) *cobra.Command {
+	return mailcmd.Command(mailcmd.Open(openDatabase(opts)))
 }
 
 // newAdminCmd builds "systemauth admin" (admincmd) over the configured

@@ -157,6 +157,7 @@ Run without a subcommand it serves (same as "systemauth serve").
 		newCodeCmd(opts),
 		newAllowanceCmd(opts),
 		newWaitlistCmd(opts),
+		newMailCmd(opts),
 		newAdminCmd(opts),
 		newOrgCmd(opts),
 		&cobra.Command{
