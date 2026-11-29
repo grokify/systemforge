@@ -25,6 +25,10 @@ func TestSESMailSender(t *testing.T) {
 	t.Setenv("AWS_SECRET_ACCESS_KEY", "example-secret")
 	t.Setenv("AWS_CONFIG_FILE", t.TempDir()+"/none")
 	t.Setenv("AWS_SHARED_CREDENTIALS_FILE", t.TempDir()+"/none")
+	// A profile named in the caller's environment would be looked up in the
+	// empty config file and fail the load.
+	t.Setenv("AWS_PROFILE", "")
+	t.Setenv("AWS_DEFAULT_PROFILE", "")
 	s, err := sesMailSender(t.Context(), &systemauthsvc.Config{Mail: &systemauth.MailConfig{
 		Provider: systemauth.MailProviderSES,
 		SES:      &systemauth.SESMailConfig{Region: "us-east-1", ConfigurationSet: "transactional"},
