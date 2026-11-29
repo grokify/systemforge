@@ -9,6 +9,32 @@
   ],
   "releases": [
     {
+      "version": "v0.40.0",
+      "date": "2026-11-28",
+      "highlights": [
+        { "description": "A budget for the whole deployment's sign-in mail: when it runs out, sign-in mail halts until an operator clears it, and the operator is alerted by mail and a Slack or Discord webhook (ADR-025)" }
+      ],
+      "upgradeGuide": [
+        { "description": "Run the schema migration for the new `sf_mail_halts` table. Nothing changes without `mail.sign_in_budget`; when setting it, choose numbers above the real peak and below the mail provider's quota, and keep `alert.webhook_url` in the environment" }
+      ],
+      "added": [
+        { "description": "`mail.sign_in_budget` (`per_hour`, `per_day`, `alert.email`, `alert.webhook_url`) counts email sign-in codes and sign-in verification links across the deployment; using it up halts sign-in mail: the chooser and discovery leave out email, the email pages answer 503, and social sign-ins that need a mailed verification are refused" },
+        { "description": "One alert per halt, by mail outside the budget and to a Slack or Discord incoming webhook through omnichat's `notify`, naming the window, budget, time and clear command but no address or code" },
+        { "description": "Security events `systemauth.mail.halted` and `systemauth.mail.resumed`, mapped to OCSF Application Lifecycle Disable (High) and Enable" },
+        { "description": "`MailHaltStore` with `EntMailHaltStore` (table `sf_mail_halts`, one standing halt per scope) and `MemoryMailHaltStore`; `WithMailHaltStore` and `WithMailHaltHandler`" },
+        { "description": "`systemauth mail halt status` and `systemauth mail halt clear --by <name>`, and package `identity/systemauth/mailcmd` for a host CLI to mount them" }
+      ],
+      "documentation": [
+        { "description": "ADR-025, the sign-in mail budget in the email sign-in, verified email, Resend and launch guides, and the new events in the security and OCSF event references" }
+      ],
+      "dependencies": [
+        { "description": "Add `github.com/plexusone/omnichat` v0.9.0 for its `notify` package" }
+      ],
+      "tests": [
+        { "description": "Budget exhaustion, a single alert, hidden email, clearing and reset, suppressed sends, the daily window, a failing halt store, configuration validation, the halt stores under concurrency, the OCSF mapping and the halt commands" }
+      ]
+    },
+    {
       "version": "v0.39.1",
       "date": "2026-11-27",
       "highlights": [

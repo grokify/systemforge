@@ -4,7 +4,13 @@ Release notes, one file per version, newest first. The
 [changelog](changelog.md) is generated from `CHANGELOG.json` and lists every
 change with its commit.
 
-The latest release, [v0.39.1](v0.39.1.md), fixes marketplace authorization: a
+The latest release, [v0.40.0](v0.40.0.md), adds a budget for the whole
+deployment's sign-in mail: when it runs out, sign-in mail halts until an
+operator clears it with `systemauth mail halt clear`, and the operator is
+alerted by mail and a Slack or Discord webhook. It adds a table to migrate
+and changes nothing without `mail.sign_in_budget`.
+
+Before it, [v0.39.1](v0.39.1.md) fixed marketplace authorization: a
 license grants access only to the organization that holds it, and removing a
 member releases their seats. It needs no migration, and `AssignSeat` now
 refuses principals outside the licensed organization.
