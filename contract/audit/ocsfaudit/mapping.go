@@ -100,6 +100,8 @@ func (m *mapper) toOCSF(ev *audit.Event) any {
 		return c.userManagement(events.UserManagementActivityIDUpdate, c.subject())
 	case "systemauth.signing_key.loaded", "systemauth.production.waiver":
 		return c.startup()
+	case "systemauth.mail.halted", "systemauth.mail.resumed":
+		return c.mailHalt()
 	case "organization.membership":
 		return c.membership()
 	case "principal.platform_admin":

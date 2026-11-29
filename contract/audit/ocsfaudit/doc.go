@@ -56,6 +56,8 @@
 //	systemauth.sign_in_method.linked          User Management (3007)      Update                                    Informational
 //	systemauth.signing_key.loaded             Application Lifecycle (6002) Start                                    Informational
 //	systemauth.production.waiver              Application Lifecycle (6002) Start                                    Medium
+//	systemauth.mail.halted                    Application Lifecycle (6002) Disable                                  High
+//	systemauth.mail.resumed                   Application Lifecycle (6002) Enable                                   Informational
 //	organization.membership                   Group Management (3006)     Add User, Remove User, Update             Informational; Medium for ownership_transferred
 //	principal.platform_admin                  User Management (3007)      Assign / Remove Privileges                High when granted
 //	service_account                           User Management (3007)      Create, Enable, Disable, Delete,          Informational

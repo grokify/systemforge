@@ -47,6 +47,8 @@ var allowed = map[string]map[string]kind{
 	"systemauth.sign_in_method.linked":    {"method": kindCode, "reason": kindCode},
 	"systemauth.signing_key.loaded":       {"key_id": kindCode, "verification_key_ids": kindCodeList, "ephemeral": kindBool},
 	"systemauth.production.waiver":        {"check": kindCode, "setting": kindCode},
+	"systemauth.mail.halted":              {"halt_id": kindUUID, "window": kindCode, "limit": kindInt},
+	"systemauth.mail.resumed":             {"halt_id": kindUUID},
 
 	"organization.membership": {
 		"organization_id": kindUUID, "principal_id": kindUUID, "role": kindCode, "old_role": kindCode,

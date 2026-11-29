@@ -142,6 +142,19 @@ func (c *common) startup() any {
 	return c.applicationLifecycle(events.ApplicationLifecycleActivityIDStart)
 }
 
+// mailHalt: sign-in mail halted because its budget ran out (Disable, High)
+// or resumed after an operator cleared the halt (Enable).
+func (c *common) mailHalt() any {
+	if c.ev.EventType == "systemauth.mail.resumed" {
+		return c.applicationLifecycle(events.ApplicationLifecycleActivityIDEnable)
+	}
+	c.severityID = events.SeverityIDHigh
+	if w := c.d.get("window"); w != "" {
+		c.statusDetail = "sign-in mail halted: the " + w + " budget ran out"
+	}
+	return c.applicationLifecycle(events.ApplicationLifecycleActivityIDDisable)
+}
+
 // Membership actions as Group Management activities.
 var membershipActivities = map[string]int{
 	"added":                 events.GroupManagementActivityIDAddUser,
