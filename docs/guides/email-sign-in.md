@@ -33,9 +33,20 @@ mail:
     security: tls
     username: resend
     password: ${SYSTEMAUTH_SMTP_PASSWORD}
+  sign_in_budget:        # deployment-wide; halts sign-in mail when used up
+    per_hour: 20
+    per_day: 60
+    alert:
+      email: [ops@example.com]
+      webhook_url: ${SYSTEMAUTH_ALERT_WEBHOOK_URL}   # Slack or Discord
 tokens:
   hmac_secret: ${SYSTEMAUTH_HMAC_SECRET}
 ```
+
+`sign_in_budget` stops sign-in mail and alerts you when the whole deployment
+sends more than it should, which usually means abuse; clear it with
+`systemauth mail halt clear` after looking
+([how it works](../systemauth/email-sign-in.md#a-budget-for-the-whole-deployment)).
 
 `tokens.hmac_secret` keys the code hash and is required in production; without
 it codes stop working on a restart and on a second instance. Production
@@ -121,6 +132,9 @@ arbitrary `email`.
 - `systemauth.email_code.sent` events with `sent: false`: a limit suppressed
   the message, or delivery failed.
 - Bounce and complaint rates at the mail provider.
+- `systemauth.mail.halted`: the sign-in mail budget ran out and email
+  sign-in is off until you run `systemauth mail halt clear`. You are alerted
+  too, by mail and webhook.
 
 A person who changes their account's email stops being reachable at the old
 address: its email identity is unlinked, and the old mailbox gets an account of

@@ -64,7 +64,11 @@ send to other people. It states that a domain must be verified before sending.
   and several applications launching together share the account's quota. Paid
   transactional plans have no daily limit and a monthly quota set by the plan.
   Choose the plan from the number of sign-ins you expect, not from the
-  application count.
+  application count. Set
+  [`mail.sign_in_budget`](email-sign-in.md#a-budget-for-the-whole-deployment)
+  below the daily quota, so abuse halts sign-in mail and alerts you before
+  the quota is gone; for example `per_hour: 20, per_day: 60` on the free
+  plan leaves room for the alert and other mail.
 - **10 requests a second** per team, the same for SMTP as for the API.
 - **Bounces under 4% and spam complaints under 0.08%** are the rates Resend
   asks accounts to stay below. Sending codes only to addresses people typed

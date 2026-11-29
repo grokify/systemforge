@@ -131,6 +131,62 @@ And a message that is sent takes longer than one that is suppressed, so timing
 shows that an address was recently mailed, though not whether it has an
 account.
 
+## A budget for the whole deployment
+
+The address and client limits bound what one address or one client can
+cause, not what many clients together can. `mail.sign_in_budget` bounds the
+sign-in mail the whole deployment sends, and stops it when the budget runs
+out ([ADR-025](../design/adrs/ADR-025-sign-in-mail-budget.md)):
+
+```yaml
+mail:
+  sign_in_budget:
+    per_hour: 20
+    per_day: 60
+    alert:
+      email: [ops@example.com]
+      webhook_url: ${SYSTEMAUTH_ALERT_WEBHOOK_URL}
+```
+
+- **What counts.** Sign-in codes and the links that verify a provider email
+  during a social sign-in: the mail someone who is not signed in can cause.
+  A message counts only when the address and client limits let it through,
+  so suppressed requests do not use the budget. Email change mail is not
+  counted.
+- **When it runs out.** The message is not sent, and sign-in mail halts:
+  the sign-in page leaves out Email, its pages answer `503` and point to the
+  other methods, discovery leaves `email` out of
+  `sf_sign_in_methods_supported`, and a social sign-in that needs its email
+  verified by mail is refused. Google and GitHub sign-in, existing sessions
+  and other mail keep working.
+- **It stays halted.** The halt is kept in the database (`sf_mail_halts`,
+  created by the schema migration), survives restarts, and does not lift on
+  its own. Review the security event log, then clear it:
+
+    ```bash
+    systemauth mail halt status
+    systemauth mail halt clear --by "your name"
+    ```
+
+    Clearing resets the budget and records who cleared it. Running instances
+    see the change within 30 seconds. An application that embeds SystemAuth
+    mounts the same commands from `identity/systemauth/mailcmd`.
+- **One alert per halt.** The alert goes to each `alert.email` address,
+  through the deployment's mail sender and outside the budget, and to
+  `alert.webhook_url`, a Slack or Discord incoming webhook (the URL picks
+  which; any other URL receives JSON). It names the window, the budget, the
+  time and the clear command, never an address or a code. At least one of
+  the two is required. `WithMailHaltHandler` tells an embedding application
+  too.
+- **Choosing the numbers.** Set the budget above your real peak, from
+  `systemauth.email_code.sent` events, and below your provider's quota, so a
+  halt comes before the quota is gone. On a provider with a daily quota,
+  leave room under it for the alert and for other mail.
+- **Counts and instances.** The counts use the rate limit storage, so
+  instances share them only when they share it; with in-memory storage a
+  restart resets them. The halt is in the database, so every instance sees
+  it.
+
 ## Applications
 
 An application that uses the [relying party BFF](relying-party.md) links to
@@ -152,6 +208,8 @@ Security events ([reference](../security/security-events.md)):
 | `systemauth.email_code.sent` | A code was issued; `sent` is false when a limit suppressed the message or delivery failed. |
 | `systemauth.email_code.exhausted` | A code used its tries without being entered correctly. Repeated, this is what guessing looks like. |
 | `systemauth.sign_in` | Successes and refusals with method `email`; reasons `code_mismatch`, `code_unusable`, `stale_email_identity`. |
+| `systemauth.mail.halted` | The [sign-in mail budget](#a-budget-for-the-whole-deployment) ran out and sign-in mail stopped; `window` and `limit` say which. |
+| `systemauth.mail.resumed` | An instance saw the halt cleared and resumed sending. |
 
 No event holds a code or an address. Watch for many `exhausted` events from
 one client address, and for `sent` events with `sent: false`, which mean

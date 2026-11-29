@@ -75,6 +75,8 @@ names; the client may not have been authenticated.
 | `systemauth.email.changed` | `change_email` | `success` | none; `resource.id` is the principal. Neither address is recorded |
 | `systemauth.signing_key.loaded` | `load` | `success` | `key_id`, `verification_key_ids`, `ephemeral` |
 | `systemauth.production.waiver` | `waive` | `success` | `check`, `setting`, `risk` (from `systemauthsvc`, at startup) |
+| `systemauth.mail.halted` | `halt` | `failure` | `halt_id`, `window` (`hour` or `day`), `limit`. The [sign-in mail budget](../systemauth/email-sign-in.md#a-budget-for-the-whole-deployment) ran out and sign-in mail stopped; recorded by the instance that recorded the halt |
+| `systemauth.mail.resumed` | `resume` | `success` | `halt_id`. An instance saw the halt cleared and resumed sending; each instance records it |
 
 A signing-key rotation shows at the next start as a new `key_id`, with the
 previous key among the `verification_key_ids`.

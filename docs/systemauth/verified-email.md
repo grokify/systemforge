@@ -85,7 +85,9 @@ context. Messages carry the SES message tag `systemauth` naming the kind
   the messages sent to one address. A used-up address limit only suppresses
   the message: the response is the same as when it is sent. Both use the
   [rate limit storage](deployment.md#rate-limits), so several instances need
-  it shared.
+  it shared. `sign_in_budget` bounds the sign-in mail of the whole
+  deployment, verification links included, and halts it when used up; see
+  [A budget for the whole deployment](email-sign-in.md#a-budget-for-the-whole-deployment).
 - **No account enumeration.** Responses never say whether an address
   belongs to an account, and the same page is shown whether or not a message
   was sent or delivered. Delivery failures are logged, not shown.
