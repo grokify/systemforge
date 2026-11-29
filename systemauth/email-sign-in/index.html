@@ -1992,6 +1992,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-budget-for-the-whole-deployment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A budget for the whole deployment
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#applications" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3918,6 +3929,8 @@
       
         
       
+        
+      
     
     
     
@@ -4643,6 +4656,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/adrs/ADR-025-sign-in-mail-budget/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-025: A Budget for Sign-In Mail
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4946,6 +4987,8 @@
       
         
       
+        
+      
     
     
     
@@ -5017,6 +5060,34 @@
     
   
     Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../releases/v0.40.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v0.40.0
   
 
     
@@ -6560,6 +6631,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-budget-for-the-whole-deployment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A budget for the whole deployment
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#applications" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6783,6 +6865,58 @@ messages can keep its owner from receiving a code for the rest of the hour.
 And a message that is sent takes longer than one that is suppressed, so timing
 shows that an address was recently mailed, though not whether it has an
 account.</p>
+<h2 id="a-budget-for-the-whole-deployment">A budget for the whole deployment<a class="headerlink" href="#a-budget-for-the-whole-deployment" title="Permanent link">&para;</a></h2>
+<p>The address and client limits bound what one address or one client can
+cause, not what many clients together can. <code>mail.sign_in_budget</code> bounds the
+sign-in mail the whole deployment sends, and stops it when the budget runs
+out (<a href="../../design/adrs/ADR-025-sign-in-mail-budget/">ADR-025</a>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">mail</span><span class="p">:</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">sign_in_budget</span><span class="p">:</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">per_hour</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">per_day</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">60</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="nt">alert</span><span class="p">:</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">      </span><span class="nt">email</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">ops@example.com</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">      </span><span class="nt">webhook_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${SYSTEMAUTH_ALERT_WEBHOOK_URL}</span>
+</code></pre></div>
+<ul>
+<li><strong>What counts.</strong> Sign-in codes and the links that verify a provider email
+  during a social sign-in: the mail someone who is not signed in can cause.
+  A message counts only when the address and client limits let it through,
+  so suppressed requests do not use the budget. Email change mail is not
+  counted.</li>
+<li><strong>When it runs out.</strong> The message is not sent, and sign-in mail halts:
+  the sign-in page leaves out Email, its pages answer <code>503</code> and point to the
+  other methods, discovery leaves <code>email</code> out of
+  <code>sf_sign_in_methods_supported</code>, and a social sign-in that needs its email
+  verified by mail is refused. Google and GitHub sign-in, existing sessions
+  and other mail keep working.</li>
+<li>
+<p><strong>It stays halted.</strong> The halt is kept in the database (<code>sf_mail_halts</code>,
+  created by the schema migration), survives restarts, and does not lift on
+  its own. Review the security event log, then clear it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>systemauth<span class="w"> </span>mail<span class="w"> </span>halt<span class="w"> </span>status
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>systemauth<span class="w"> </span>mail<span class="w"> </span>halt<span class="w"> </span>clear<span class="w"> </span>--by<span class="w"> </span><span class="s2">&quot;your name&quot;</span>
+</code></pre></div>
+<p>Clearing resets the budget and records who cleared it. Running instances
+see the change within 30 seconds. An application that embeds SystemAuth
+mounts the same commands from <code>identity/systemauth/mailcmd</code>.
+- <strong>One alert per halt.</strong> The alert goes to each <code>alert.email</code> address,
+  through the deployment's mail sender and outside the budget, and to
+  <code>alert.webhook_url</code>, a Slack or Discord incoming webhook (the URL picks
+  which; any other URL receives JSON). It names the window, the budget, the
+  time and the clear command, never an address or a code. At least one of
+  the two is required. <code>WithMailHaltHandler</code> tells an embedding application
+  too.
+- <strong>Choosing the numbers.</strong> Set the budget above your real peak, from
+  <code>systemauth.email_code.sent</code> events, and below your provider's quota, so a
+  halt comes before the quota is gone. On a provider with a daily quota,
+  leave room under it for the alert and for other mail.
+- <strong>Counts and instances.</strong> The counts use the rate limit storage, so
+  instances share them only when they share it; with in-memory storage a
+  restart resets them. The halt is in the database, so every instance sees
+  it.</p>
+</li>
+</ul>
 <h2 id="applications">Applications<a class="headerlink" href="#applications" title="Permanent link">&para;</a></h2>
 <p>An application that uses the <a href="../relying-party/">relying party BFF</a> links to
 <code>/bff/auth/email?return_to=/path</code>. The BFF forwards <code>idp_hint=email</code>, and
@@ -6814,6 +6948,14 @@ without the section shows its chooser.</p>
 <tr>
 <td><code>systemauth.sign_in</code></td>
 <td>Successes and refusals with method <code>email</code>; reasons <code>code_mismatch</code>, <code>code_unusable</code>, <code>stale_email_identity</code>.</td>
+</tr>
+<tr>
+<td><code>systemauth.mail.halted</code></td>
+<td>The <a href="#a-budget-for-the-whole-deployment">sign-in mail budget</a> ran out and sign-in mail stopped; <code>window</code> and <code>limit</code> say which.</td>
+</tr>
+<tr>
+<td><code>systemauth.mail.resumed</code></td>
+<td>An instance saw the halt cleared and resumed sending.</td>
 </tr>
 </tbody>
 </table>

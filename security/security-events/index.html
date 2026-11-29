@@ -3924,6 +3924,8 @@
       
         
       
+        
+      
     
     
     
@@ -4649,6 +4651,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/adrs/ADR-025-sign-in-mail-budget/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-025: A Budget for Sign-In Mail
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4952,6 +4982,8 @@
       
         
       
+        
+      
     
     
     
@@ -5023,6 +5055,34 @@
     
   
     Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../releases/v0.40.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v0.40.0
   
 
     
@@ -6844,6 +6904,18 @@ names; the client may not have been authenticated.</p>
 <td><code>waive</code></td>
 <td><code>success</code></td>
 <td><code>check</code>, <code>setting</code>, <code>risk</code> (from <code>systemauthsvc</code>, at startup)</td>
+</tr>
+<tr>
+<td><code>systemauth.mail.halted</code></td>
+<td><code>halt</code></td>
+<td><code>failure</code></td>
+<td><code>halt_id</code>, <code>window</code> (<code>hour</code> or <code>day</code>), <code>limit</code>. The <a href="../../systemauth/email-sign-in/#a-budget-for-the-whole-deployment">sign-in mail budget</a> ran out and sign-in mail stopped; recorded by the instance that recorded the halt</td>
+</tr>
+<tr>
+<td><code>systemauth.mail.resumed</code></td>
+<td><code>resume</code></td>
+<td><code>success</code></td>
+<td><code>halt_id</code>. An instance saw the halt cleared and resumed sending; each instance records it</td>
 </tr>
 </tbody>
 </table>

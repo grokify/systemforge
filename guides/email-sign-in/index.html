@@ -3907,6 +3907,8 @@
       
         
       
+        
+      
     
     
     
@@ -4632,6 +4634,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/adrs/ADR-025-sign-in-mail-budget/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-025: A Budget for Sign-In Mail
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4935,6 +4965,8 @@
       
         
       
+        
+      
     
     
     
@@ -5006,6 +5038,34 @@
     
   
     Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../releases/v0.40.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v0.40.0
   
 
     
@@ -6619,9 +6679,19 @@ so the provider is a setting:</p>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="nt">security</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tls</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="nt">username</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">resend</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="nt">password</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${SYSTEMAUTH_SMTP_PASSWORD}</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="nt">tokens</span><span class="p">:</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span><span class="nt">hmac_secret</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${SYSTEMAUTH_HMAC_SECRET}</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span><span class="nt">sign_in_budget</span><span class="p">:</span><span class="w">        </span><span class="c1"># deployment-wide; halts sign-in mail when used up</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">    </span><span class="nt">per_hour</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">    </span><span class="nt">per_day</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">60</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">    </span><span class="nt">alert</span><span class="p">:</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">      </span><span class="nt">email</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">ops@example.com</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">      </span><span class="nt">webhook_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${SYSTEMAUTH_ALERT_WEBHOOK_URL}</span><span class="w">   </span><span class="c1"># Slack or Discord</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="nt">tokens</span><span class="p">:</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span><span class="nt">hmac_secret</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${SYSTEMAUTH_HMAC_SECRET}</span>
 </code></pre></div>
+<p><code>sign_in_budget</code> stops sign-in mail and alerts you when the whole deployment
+sends more than it should, which usually means abuse; clear it with
+<code>systemauth mail halt clear</code> after looking
+(<a href="../../systemauth/email-sign-in/#a-budget-for-the-whole-deployment">how it works</a>).</p>
 <p><code>tokens.hmac_secret</code> keys the code hash and is required in production; without
 it codes stop working on a restart and on a second instance. Production
 refuses <code>mail.provider: log</code>. If several instances serve SystemAuth, give them
@@ -6689,6 +6759,9 @@ arbitrary <code>email</code>.</p>
 <li><code>systemauth.email_code.sent</code> events with <code>sent: false</code>: a limit suppressed
   the message, or delivery failed.</li>
 <li>Bounce and complaint rates at the mail provider.</li>
+<li><code>systemauth.mail.halted</code>: the sign-in mail budget ran out and email
+  sign-in is off until you run <code>systemauth mail halt clear</code>. You are alerted
+  too, by mail and webhook.</li>
 </ul>
 <p>A person who changes their account's email stops being reachable at the old
 address: its email identity is unlinked, and the old mailbox gets an account of

@@ -3874,6 +3874,8 @@
       
         
       
+        
+      
     
     
     
@@ -4599,6 +4601,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/adrs/ADR-025-sign-in-mail-budget/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-025: A Budget for Sign-In Mail
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4902,6 +4932,8 @@
       
         
       
+        
+      
     
     
     
@@ -4973,6 +5005,34 @@
     
   
     Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../releases/v0.40.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v0.40.0
   
 
     
@@ -6600,7 +6660,11 @@ send to other people. It states that a domain must be verified before sending.</
   and several applications launching together share the account's quota. Paid
   transactional plans have no daily limit and a monthly quota set by the plan.
   Choose the plan from the number of sign-ins you expect, not from the
-  application count.</li>
+  application count. Set
+  <a href="../email-sign-in/#a-budget-for-the-whole-deployment"><code>mail.sign_in_budget</code></a>
+  below the daily quota, so abuse halts sign-in mail and alerts you before
+  the quota is gone; for example <code>per_hour: 20, per_day: 60</code> on the free
+  plan leaves room for the alert and other mail.</li>
 <li><strong>10 requests a second</strong> per team, the same for SMTP as for the API.</li>
 <li><strong>Bounces under 4% and spam complaints under 0.08%</strong> are the rates Resend
   asks accounts to stay below. Sending codes only to addresses people typed

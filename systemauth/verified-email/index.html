@@ -3930,6 +3930,8 @@
       
         
       
+        
+      
     
     
     
@@ -4655,6 +4657,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/adrs/ADR-025-sign-in-mail-budget/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-025: A Budget for Sign-In Mail
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4958,6 +4988,8 @@
       
         
       
+        
+      
     
     
     
@@ -5029,6 +5061,34 @@
     
   
     Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../releases/v0.40.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v0.40.0
   
 
     
@@ -6728,7 +6788,9 @@ context. Messages carry the SES message tag <code>systemauth</code> naming the k
   the messages sent to one address. A used-up address limit only suppresses
   the message: the response is the same as when it is sent. Both use the
   <a href="../deployment/#rate-limits">rate limit storage</a>, so several instances need
-  it shared.</li>
+  it shared. <code>sign_in_budget</code> bounds the sign-in mail of the whole
+  deployment, verification links included, and halts it when used up; see
+  <a href="../email-sign-in/#a-budget-for-the-whole-deployment">A budget for the whole deployment</a>.</li>
 <li><strong>No account enumeration.</strong> Responses never say whether an address
   belongs to an account, and the same page is shown whether or not a message
   was sent or delivered. Delivery failures are logged, not shown.</li>

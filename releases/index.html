@@ -3783,6 +3783,8 @@
       
         
       
+        
+      
     
     
     
@@ -4508,6 +4510,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/adrs/ADR-025-sign-in-mail-budget/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-025: A Budget for Sign-In Mail
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4813,6 +4843,8 @@
       
         
       
+        
+      
     
     
     
@@ -4882,6 +4914,34 @@
     
   
     Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="v0.40.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v0.40.0
   
 
     
@@ -6385,7 +6445,12 @@
 <p>Release notes, one file per version, newest first. The
 <a href="changelog/">changelog</a> is generated from <code>CHANGELOG.json</code> and lists every
 change with its commit.</p>
-<p>The latest release, <a href="v0.39.1/">v0.39.1</a>, fixes marketplace authorization: a
+<p>The latest release, <a href="v0.40.0/">v0.40.0</a>, adds a budget for the whole
+deployment's sign-in mail: when it runs out, sign-in mail halts until an
+operator clears it with <code>systemauth mail halt clear</code>, and the operator is
+alerted by mail and a Slack or Discord webhook. It adds a table to migrate
+and changes nothing without <code>mail.sign_in_budget</code>.</p>
+<p>Before it, <a href="v0.39.1/">v0.39.1</a> fixed marketplace authorization: a
 license grants access only to the organization that holds it, and removing a
 member releases their seats. It needs no migration, and <code>AssignSeat</code> now
 refuses principals outside the licensed organization.</p>
