@@ -26,6 +26,7 @@ import (
 	"github.com/plexusone/systemforge/identity/ent/listing"
 	"github.com/plexusone/systemforge/identity/ent/loginsession"
 	"github.com/plexusone/systemforge/identity/ent/loginstate"
+	"github.com/plexusone/systemforge/identity/ent/mailhalt"
 	"github.com/plexusone/systemforge/identity/ent/managerclaim"
 	"github.com/plexusone/systemforge/identity/ent/managerinvite"
 	"github.com/plexusone/systemforge/identity/ent/managerrelationship"
@@ -757,6 +758,31 @@ func init() {
 	loginstateDescID := loginstateFields[0].Descriptor()
 	// loginstate.DefaultID holds the default value on creation for the id field.
 	loginstate.DefaultID = loginstateDescID.Default.(func() uuid.UUID)
+	mailhaltMixin := schema.MailHalt{}.Mixin()
+	mailhaltMixinFields0 := mailhaltMixin[0].Fields()
+	_ = mailhaltMixinFields0
+	mailhaltFields := schema.MailHalt{}.Fields()
+	_ = mailhaltFields
+	// mailhaltDescScope is the schema descriptor for scope field.
+	mailhaltDescScope := mailhaltFields[0].Descriptor()
+	// mailhalt.ScopeValidator is a validator for the "scope" field. It is called by the builders before save.
+	mailhalt.ScopeValidator = mailhaltDescScope.Validators[0].(func(string) error)
+	// mailhaltDescWindow is the schema descriptor for window field.
+	mailhaltDescWindow := mailhaltFields[1].Descriptor()
+	// mailhalt.WindowValidator is a validator for the "window" field. It is called by the builders before save.
+	mailhalt.WindowValidator = mailhaltDescWindow.Validators[0].(func(string) error)
+	// mailhaltDescLimit is the schema descriptor for limit field.
+	mailhaltDescLimit := mailhaltFields[2].Descriptor()
+	// mailhalt.LimitValidator is a validator for the "limit" field. It is called by the builders before save.
+	mailhalt.LimitValidator = mailhaltDescLimit.Validators[0].(func(int) error)
+	// mailhaltDescClearedBy is the schema descriptor for cleared_by field.
+	mailhaltDescClearedBy := mailhaltFields[5].Descriptor()
+	// mailhalt.ClearedByValidator is a validator for the "cleared_by" field. It is called by the builders before save.
+	mailhalt.ClearedByValidator = mailhaltDescClearedBy.Validators[0].(func(string) error)
+	// mailhaltDescID is the schema descriptor for id field.
+	mailhaltDescID := mailhaltMixinFields0[0].Descriptor()
+	// mailhalt.DefaultID holds the default value on creation for the id field.
+	mailhalt.DefaultID = mailhaltDescID.Default.(func() uuid.UUID)
 	managerclaimFields := schema.ManagerClaim{}.Fields()
 	_ = managerclaimFields
 	// managerclaimDescCreatedAt is the schema descriptor for created_at field.

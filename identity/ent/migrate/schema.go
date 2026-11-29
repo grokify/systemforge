@@ -825,6 +825,37 @@ var (
 			},
 		},
 	}
+	// SfMailHaltsColumns holds the columns for the "sf_mail_halts" table.
+	SfMailHaltsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "scope", Type: field.TypeString},
+		{Name: "window", Type: field.TypeString},
+		{Name: "limit", Type: field.TypeInt},
+		{Name: "halted_at", Type: field.TypeTime},
+		{Name: "cleared_at", Type: field.TypeTime, Nullable: true},
+		{Name: "cleared_by", Type: field.TypeString, Nullable: true, Size: 200},
+	}
+	// SfMailHaltsTable holds the schema information for the "sf_mail_halts" table.
+	SfMailHaltsTable = &schema.Table{
+		Name:       "sf_mail_halts",
+		Columns:    SfMailHaltsColumns,
+		PrimaryKey: []*schema.Column{SfMailHaltsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "mail_halt_standing_per_scope",
+				Unique:  true,
+				Columns: []*schema.Column{SfMailHaltsColumns[1]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "cleared_at IS NULL",
+				},
+			},
+			{
+				Name:    "mailhalt_scope_halted_at",
+				Unique:  false,
+				Columns: []*schema.Column{SfMailHaltsColumns[1], SfMailHaltsColumns[4]},
+			},
+		},
+	}
 	// SfManagerClaimsColumns holds the columns for the "sf_manager_claims" table.
 	SfManagerClaimsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -2039,6 +2070,7 @@ var (
 		SfListingsTable,
 		SfLoginSessionsTable,
 		SfLoginStatesTable,
+		SfMailHaltsTable,
 		SfManagerClaimsTable,
 		SfManagerInvitesTable,
 		SfManagerRelationshipsTable,
@@ -2142,6 +2174,9 @@ func init() {
 	}
 	SfLoginStatesTable.Annotation = &entsql.Annotation{
 		Table: "sf_login_states",
+	}
+	SfMailHaltsTable.Annotation = &entsql.Annotation{
+		Table: "sf_mail_halts",
 	}
 	SfManagerClaimsTable.ForeignKeys[0].RefTable = SfPrincipalsTable
 	SfManagerClaimsTable.Annotation = &entsql.Annotation{

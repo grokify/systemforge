@@ -36,6 +36,7 @@ import (
 	"github.com/plexusone/systemforge/identity/ent/listing"
 	"github.com/plexusone/systemforge/identity/ent/loginsession"
 	"github.com/plexusone/systemforge/identity/ent/loginstate"
+	"github.com/plexusone/systemforge/identity/ent/mailhalt"
 	"github.com/plexusone/systemforge/identity/ent/managerclaim"
 	"github.com/plexusone/systemforge/identity/ent/managerinvite"
 	"github.com/plexusone/systemforge/identity/ent/managerrelationship"
@@ -109,6 +110,8 @@ type Client struct {
 	LoginSession *LoginSessionClient
 	// LoginState is the client for interacting with the LoginState builders.
 	LoginState *LoginStateClient
+	// MailHalt is the client for interacting with the MailHalt builders.
+	MailHalt *MailHaltClient
 	// ManagerClaim is the client for interacting with the ManagerClaim builders.
 	ManagerClaim *ManagerClaimClient
 	// ManagerInvite is the client for interacting with the ManagerInvite builders.
@@ -188,6 +191,7 @@ func (c *Client) init() {
 	c.Listing = NewListingClient(c.config)
 	c.LoginSession = NewLoginSessionClient(c.config)
 	c.LoginState = NewLoginStateClient(c.config)
+	c.MailHalt = NewMailHaltClient(c.config)
 	c.ManagerClaim = NewManagerClaimClient(c.config)
 	c.ManagerInvite = NewManagerInviteClient(c.config)
 	c.ManagerRelationship = NewManagerRelationshipClient(c.config)
@@ -324,6 +328,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Listing:              NewListingClient(cfg),
 		LoginSession:         NewLoginSessionClient(cfg),
 		LoginState:           NewLoginStateClient(cfg),
+		MailHalt:             NewMailHaltClient(cfg),
 		ManagerClaim:         NewManagerClaimClient(cfg),
 		ManagerInvite:        NewManagerInviteClient(cfg),
 		ManagerRelationship:  NewManagerRelationshipClient(cfg),
@@ -387,6 +392,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Listing:              NewListingClient(cfg),
 		LoginSession:         NewLoginSessionClient(cfg),
 		LoginState:           NewLoginStateClient(cfg),
+		MailHalt:             NewMailHaltClient(cfg),
 		ManagerClaim:         NewManagerClaimClient(cfg),
 		ManagerInvite:        NewManagerInviteClient(cfg),
 		ManagerRelationship:  NewManagerRelationshipClient(cfg),
@@ -444,12 +450,13 @@ func (c *Client) Use(hooks ...Hook) {
 		c.BillingDispute, c.BillingEvent, c.BillingOrder, c.BillingRefund,
 		c.BillingSeller, c.ClientAssertionJTI, c.ConsentGrant, c.Credential,
 		c.ExternalIdentity, c.Human, c.Invite, c.License, c.Listing, c.LoginSession,
-		c.LoginState, c.ManagerClaim, c.ManagerInvite, c.ManagerRelationship,
-		c.OAuthApp, c.OAuthAppSecret, c.OAuthAuthCode, c.OAuthConsent, c.OAuthToken,
-		c.Organization, c.Principal, c.PrincipalMembership, c.PrincipalToken,
-		c.ResourceGrant, c.ScimToken, c.SeatAssignment, c.ServicePrincipal,
-		c.SignupAllowance, c.SignupCode, c.SignupCodeRedemption, c.SignupInvite,
-		c.SignupWaitlistEntry, c.SlugReservation, c.Subscription, c.VerificationToken,
+		c.LoginState, c.MailHalt, c.ManagerClaim, c.ManagerInvite,
+		c.ManagerRelationship, c.OAuthApp, c.OAuthAppSecret, c.OAuthAuthCode,
+		c.OAuthConsent, c.OAuthToken, c.Organization, c.Principal,
+		c.PrincipalMembership, c.PrincipalToken, c.ResourceGrant, c.ScimToken,
+		c.SeatAssignment, c.ServicePrincipal, c.SignupAllowance, c.SignupCode,
+		c.SignupCodeRedemption, c.SignupInvite, c.SignupWaitlistEntry,
+		c.SlugReservation, c.Subscription, c.VerificationToken,
 	} {
 		n.Use(hooks...)
 	}
@@ -463,12 +470,13 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.BillingDispute, c.BillingEvent, c.BillingOrder, c.BillingRefund,
 		c.BillingSeller, c.ClientAssertionJTI, c.ConsentGrant, c.Credential,
 		c.ExternalIdentity, c.Human, c.Invite, c.License, c.Listing, c.LoginSession,
-		c.LoginState, c.ManagerClaim, c.ManagerInvite, c.ManagerRelationship,
-		c.OAuthApp, c.OAuthAppSecret, c.OAuthAuthCode, c.OAuthConsent, c.OAuthToken,
-		c.Organization, c.Principal, c.PrincipalMembership, c.PrincipalToken,
-		c.ResourceGrant, c.ScimToken, c.SeatAssignment, c.ServicePrincipal,
-		c.SignupAllowance, c.SignupCode, c.SignupCodeRedemption, c.SignupInvite,
-		c.SignupWaitlistEntry, c.SlugReservation, c.Subscription, c.VerificationToken,
+		c.LoginState, c.MailHalt, c.ManagerClaim, c.ManagerInvite,
+		c.ManagerRelationship, c.OAuthApp, c.OAuthAppSecret, c.OAuthAuthCode,
+		c.OAuthConsent, c.OAuthToken, c.Organization, c.Principal,
+		c.PrincipalMembership, c.PrincipalToken, c.ResourceGrant, c.ScimToken,
+		c.SeatAssignment, c.ServicePrincipal, c.SignupAllowance, c.SignupCode,
+		c.SignupCodeRedemption, c.SignupInvite, c.SignupWaitlistEntry,
+		c.SlugReservation, c.Subscription, c.VerificationToken,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -517,6 +525,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.LoginSession.mutate(ctx, m)
 	case *LoginStateMutation:
 		return c.LoginState.mutate(ctx, m)
+	case *MailHaltMutation:
+		return c.MailHalt.mutate(ctx, m)
 	case *ManagerClaimMutation:
 		return c.ManagerClaim.mutate(ctx, m)
 	case *ManagerInviteMutation:
@@ -3531,6 +3541,139 @@ func (c *LoginStateClient) mutate(ctx context.Context, m *LoginStateMutation) (V
 		return (&LoginStateDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown LoginState mutation op: %q", m.Op())
+	}
+}
+
+// MailHaltClient is a client for the MailHalt schema.
+type MailHaltClient struct {
+	config
+}
+
+// NewMailHaltClient returns a client for the MailHalt from the given config.
+func NewMailHaltClient(c config) *MailHaltClient {
+	return &MailHaltClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `mailhalt.Hooks(f(g(h())))`.
+func (c *MailHaltClient) Use(hooks ...Hook) {
+	c.hooks.MailHalt = append(c.hooks.MailHalt, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `mailhalt.Intercept(f(g(h())))`.
+func (c *MailHaltClient) Intercept(interceptors ...Interceptor) {
+	c.inters.MailHalt = append(c.inters.MailHalt, interceptors...)
+}
+
+// Create returns a builder for creating a MailHalt entity.
+func (c *MailHaltClient) Create() *MailHaltCreate {
+	mutation := newMailHaltMutation(c.config, OpCreate)
+	return &MailHaltCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of MailHalt entities.
+func (c *MailHaltClient) CreateBulk(builders ...*MailHaltCreate) *MailHaltCreateBulk {
+	return &MailHaltCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *MailHaltClient) MapCreateBulk(slice any, setFunc func(*MailHaltCreate, int)) *MailHaltCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &MailHaltCreateBulk{err: fmt.Errorf("calling to MailHaltClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*MailHaltCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &MailHaltCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for MailHalt.
+func (c *MailHaltClient) Update() *MailHaltUpdate {
+	mutation := newMailHaltMutation(c.config, OpUpdate)
+	return &MailHaltUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *MailHaltClient) UpdateOne(_m *MailHalt) *MailHaltUpdateOne {
+	mutation := newMailHaltMutation(c.config, OpUpdateOne, withMailHalt(_m))
+	return &MailHaltUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *MailHaltClient) UpdateOneID(id uuid.UUID) *MailHaltUpdateOne {
+	mutation := newMailHaltMutation(c.config, OpUpdateOne, withMailHaltID(id))
+	return &MailHaltUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for MailHalt.
+func (c *MailHaltClient) Delete() *MailHaltDelete {
+	mutation := newMailHaltMutation(c.config, OpDelete)
+	return &MailHaltDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *MailHaltClient) DeleteOne(_m *MailHalt) *MailHaltDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *MailHaltClient) DeleteOneID(id uuid.UUID) *MailHaltDeleteOne {
+	builder := c.Delete().Where(mailhalt.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &MailHaltDeleteOne{builder}
+}
+
+// Query returns a query builder for MailHalt.
+func (c *MailHaltClient) Query() *MailHaltQuery {
+	return &MailHaltQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeMailHalt},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a MailHalt entity by its id.
+func (c *MailHaltClient) Get(ctx context.Context, id uuid.UUID) (*MailHalt, error) {
+	return c.Query().Where(mailhalt.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *MailHaltClient) GetX(ctx context.Context, id uuid.UUID) *MailHalt {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *MailHaltClient) Hooks() []Hook {
+	return c.hooks.MailHalt
+}
+
+// Interceptors returns the client interceptors.
+func (c *MailHaltClient) Interceptors() []Interceptor {
+	return c.inters.MailHalt
+}
+
+func (c *MailHaltClient) mutate(ctx context.Context, m *MailHaltMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&MailHaltCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&MailHaltUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&MailHaltUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&MailHaltDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown MailHalt mutation op: %q", m.Op())
 	}
 }
 
@@ -7708,23 +7851,23 @@ type (
 		AccessChange, Agent, AppRole, Application, BillingCustomer, BillingDispute,
 		BillingEvent, BillingOrder, BillingRefund, BillingSeller, ClientAssertionJTI,
 		ConsentGrant, Credential, ExternalIdentity, Human, Invite, License, Listing,
-		LoginSession, LoginState, ManagerClaim, ManagerInvite, ManagerRelationship,
-		OAuthApp, OAuthAppSecret, OAuthAuthCode, OAuthConsent, OAuthToken,
-		Organization, Principal, PrincipalMembership, PrincipalToken, ResourceGrant,
-		ScimToken, SeatAssignment, ServicePrincipal, SignupAllowance, SignupCode,
-		SignupCodeRedemption, SignupInvite, SignupWaitlistEntry, SlugReservation,
-		Subscription, VerificationToken []ent.Hook
+		LoginSession, LoginState, MailHalt, ManagerClaim, ManagerInvite,
+		ManagerRelationship, OAuthApp, OAuthAppSecret, OAuthAuthCode, OAuthConsent,
+		OAuthToken, Organization, Principal, PrincipalMembership, PrincipalToken,
+		ResourceGrant, ScimToken, SeatAssignment, ServicePrincipal, SignupAllowance,
+		SignupCode, SignupCodeRedemption, SignupInvite, SignupWaitlistEntry,
+		SlugReservation, Subscription, VerificationToken []ent.Hook
 	}
 	inters struct {
 		AccessChange, Agent, AppRole, Application, BillingCustomer, BillingDispute,
 		BillingEvent, BillingOrder, BillingRefund, BillingSeller, ClientAssertionJTI,
 		ConsentGrant, Credential, ExternalIdentity, Human, Invite, License, Listing,
-		LoginSession, LoginState, ManagerClaim, ManagerInvite, ManagerRelationship,
-		OAuthApp, OAuthAppSecret, OAuthAuthCode, OAuthConsent, OAuthToken,
-		Organization, Principal, PrincipalMembership, PrincipalToken, ResourceGrant,
-		ScimToken, SeatAssignment, ServicePrincipal, SignupAllowance, SignupCode,
-		SignupCodeRedemption, SignupInvite, SignupWaitlistEntry, SlugReservation,
-		Subscription, VerificationToken []ent.Interceptor
+		LoginSession, LoginState, MailHalt, ManagerClaim, ManagerInvite,
+		ManagerRelationship, OAuthApp, OAuthAppSecret, OAuthAuthCode, OAuthConsent,
+		OAuthToken, Organization, Principal, PrincipalMembership, PrincipalToken,
+		ResourceGrant, ScimToken, SeatAssignment, ServicePrincipal, SignupAllowance,
+		SignupCode, SignupCodeRedemption, SignupInvite, SignupWaitlistEntry,
+		SlugReservation, Subscription, VerificationToken []ent.Interceptor
 	}
 )
 

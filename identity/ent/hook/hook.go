@@ -249,6 +249,18 @@ func (f LoginStateFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.LoginStateMutation", m)
 }
 
+// The MailHaltFunc type is an adapter to allow the use of ordinary
+// function as MailHalt mutator.
+type MailHaltFunc func(context.Context, *ent.MailHaltMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MailHaltFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MailHaltMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MailHaltMutation", m)
+}
+
 // The ManagerClaimFunc type is an adapter to allow the use of ordinary
 // function as ManagerClaim mutator.
 type ManagerClaimFunc func(context.Context, *ent.ManagerClaimMutation) (ent.Value, error)

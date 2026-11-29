@@ -66,6 +66,9 @@ type LoginSession func(*sql.Selector)
 // LoginState is the predicate function for loginstate builders.
 type LoginState func(*sql.Selector)
 
+// MailHalt is the predicate function for mailhalt builders.
+type MailHalt func(*sql.Selector)
+
 // ManagerClaim is the predicate function for managerclaim builders.
 type ManagerClaim func(*sql.Selector)
 

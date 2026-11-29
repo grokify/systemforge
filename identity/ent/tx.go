@@ -54,6 +54,8 @@ type Tx struct {
 	LoginSession *LoginSessionClient
 	// LoginState is the client for interacting with the LoginState builders.
 	LoginState *LoginStateClient
+	// MailHalt is the client for interacting with the MailHalt builders.
+	MailHalt *MailHaltClient
 	// ManagerClaim is the client for interacting with the ManagerClaim builders.
 	ManagerClaim *ManagerClaimClient
 	// ManagerInvite is the client for interacting with the ManagerInvite builders.
@@ -253,6 +255,7 @@ func (tx *Tx) init() {
 	tx.Listing = NewListingClient(tx.config)
 	tx.LoginSession = NewLoginSessionClient(tx.config)
 	tx.LoginState = NewLoginStateClient(tx.config)
+	tx.MailHalt = NewMailHaltClient(tx.config)
 	tx.ManagerClaim = NewManagerClaimClient(tx.config)
 	tx.ManagerInvite = NewManagerInviteClient(tx.config)
 	tx.ManagerRelationship = NewManagerRelationshipClient(tx.config)

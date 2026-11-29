@@ -32,6 +32,7 @@ import (
 	"github.com/plexusone/systemforge/identity/ent/listing"
 	"github.com/plexusone/systemforge/identity/ent/loginsession"
 	"github.com/plexusone/systemforge/identity/ent/loginstate"
+	"github.com/plexusone/systemforge/identity/ent/mailhalt"
 	"github.com/plexusone/systemforge/identity/ent/managerclaim"
 	"github.com/plexusone/systemforge/identity/ent/managerinvite"
 	"github.com/plexusone/systemforge/identity/ent/managerrelationship"
@@ -136,6 +137,7 @@ func checkColumn(t, c string) error {
 			listing.Table:              listing.ValidColumn,
 			loginsession.Table:         loginsession.ValidColumn,
 			loginstate.Table:           loginstate.ValidColumn,
+			mailhalt.Table:             mailhalt.ValidColumn,
 			managerclaim.Table:         managerclaim.ValidColumn,
 			managerinvite.Table:        managerinvite.ValidColumn,
 			managerrelationship.Table:  managerrelationship.ValidColumn,

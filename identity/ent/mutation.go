@@ -32,6 +32,7 @@ import (
 	"github.com/plexusone/systemforge/identity/ent/listing"
 	"github.com/plexusone/systemforge/identity/ent/loginsession"
 	"github.com/plexusone/systemforge/identity/ent/loginstate"
+	"github.com/plexusone/systemforge/identity/ent/mailhalt"
 	"github.com/plexusone/systemforge/identity/ent/managerclaim"
 	"github.com/plexusone/systemforge/identity/ent/managerinvite"
 	"github.com/plexusone/systemforge/identity/ent/managerrelationship"
@@ -88,6 +89,7 @@ const (
 	TypeListing              = "Listing"
 	TypeLoginSession         = "LoginSession"
 	TypeLoginState           = "LoginState"
+	TypeMailHalt             = "MailHalt"
 	TypeManagerClaim         = "ManagerClaim"
 	TypeManagerInvite        = "ManagerInvite"
 	TypeManagerRelationship  = "ManagerRelationship"
@@ -18287,6 +18289,685 @@ func (m *LoginStateMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *LoginStateMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown LoginState edge %s", name)
+}
+
+// MailHaltMutation represents an operation that mutates the MailHalt nodes in the graph.
+type MailHaltMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *uuid.UUID
+	scope         *string
+	window        *string
+	_limit        *int
+	add_limit     *int
+	halted_at     *time.Time
+	cleared_at    *time.Time
+	cleared_by    *string
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*MailHalt, error)
+	predicates    []predicate.MailHalt
+}
+
+var _ ent.Mutation = (*MailHaltMutation)(nil)
+
+// mailhaltOption allows management of the mutation configuration using functional options.
+type mailhaltOption func(*MailHaltMutation)
+
+// newMailHaltMutation creates new mutation for the MailHalt entity.
+func newMailHaltMutation(c config, op Op, opts ...mailhaltOption) *MailHaltMutation {
+	m := &MailHaltMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeMailHalt,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withMailHaltID sets the ID field of the mutation.
+func withMailHaltID(id uuid.UUID) mailhaltOption {
+	return func(m *MailHaltMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *MailHalt
+		)
+		m.oldValue = func(ctx context.Context) (*MailHalt, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().MailHalt.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withMailHalt sets the old MailHalt of the mutation.
+func withMailHalt(node *MailHalt) mailhaltOption {
+	return func(m *MailHaltMutation) {
+		m.oldValue = func(context.Context) (*MailHalt, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m MailHaltMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m MailHaltMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of MailHalt entities.
+func (m *MailHaltMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *MailHaltMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *MailHaltMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().MailHalt.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetScope sets the "scope" field.
+func (m *MailHaltMutation) SetScope(s string) {
+	m.scope = &s
+}
+
+// Scope returns the value of the "scope" field in the mutation.
+func (m *MailHaltMutation) Scope() (r string, exists bool) {
+	v := m.scope
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldScope returns the old "scope" field's value of the MailHalt entity.
+// If the MailHalt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MailHaltMutation) OldScope(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldScope is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldScope requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldScope: %w", err)
+	}
+	return oldValue.Scope, nil
+}
+
+// ResetScope resets all changes to the "scope" field.
+func (m *MailHaltMutation) ResetScope() {
+	m.scope = nil
+}
+
+// SetWindow sets the "window" field.
+func (m *MailHaltMutation) SetWindow(s string) {
+	m.window = &s
+}
+
+// Window returns the value of the "window" field in the mutation.
+func (m *MailHaltMutation) Window() (r string, exists bool) {
+	v := m.window
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWindow returns the old "window" field's value of the MailHalt entity.
+// If the MailHalt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MailHaltMutation) OldWindow(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWindow is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWindow requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWindow: %w", err)
+	}
+	return oldValue.Window, nil
+}
+
+// ResetWindow resets all changes to the "window" field.
+func (m *MailHaltMutation) ResetWindow() {
+	m.window = nil
+}
+
+// SetLimit sets the "limit" field.
+func (m *MailHaltMutation) SetLimit(i int) {
+	m._limit = &i
+	m.add_limit = nil
+}
+
+// Limit returns the value of the "limit" field in the mutation.
+func (m *MailHaltMutation) Limit() (r int, exists bool) {
+	v := m._limit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLimit returns the old "limit" field's value of the MailHalt entity.
+// If the MailHalt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MailHaltMutation) OldLimit(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLimit is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLimit requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLimit: %w", err)
+	}
+	return oldValue.Limit, nil
+}
+
+// AddLimit adds i to the "limit" field.
+func (m *MailHaltMutation) AddLimit(i int) {
+	if m.add_limit != nil {
+		*m.add_limit += i
+	} else {
+		m.add_limit = &i
+	}
+}
+
+// AddedLimit returns the value that was added to the "limit" field in this mutation.
+func (m *MailHaltMutation) AddedLimit() (r int, exists bool) {
+	v := m.add_limit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLimit resets all changes to the "limit" field.
+func (m *MailHaltMutation) ResetLimit() {
+	m._limit = nil
+	m.add_limit = nil
+}
+
+// SetHaltedAt sets the "halted_at" field.
+func (m *MailHaltMutation) SetHaltedAt(t time.Time) {
+	m.halted_at = &t
+}
+
+// HaltedAt returns the value of the "halted_at" field in the mutation.
+func (m *MailHaltMutation) HaltedAt() (r time.Time, exists bool) {
+	v := m.halted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHaltedAt returns the old "halted_at" field's value of the MailHalt entity.
+// If the MailHalt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MailHaltMutation) OldHaltedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHaltedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHaltedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHaltedAt: %w", err)
+	}
+	return oldValue.HaltedAt, nil
+}
+
+// ResetHaltedAt resets all changes to the "halted_at" field.
+func (m *MailHaltMutation) ResetHaltedAt() {
+	m.halted_at = nil
+}
+
+// SetClearedAt sets the "cleared_at" field.
+func (m *MailHaltMutation) SetClearedAt(t time.Time) {
+	m.cleared_at = &t
+}
+
+// ClearedAt returns the value of the "cleared_at" field in the mutation.
+func (m *MailHaltMutation) ClearedAt() (r time.Time, exists bool) {
+	v := m.cleared_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClearedAt returns the old "cleared_at" field's value of the MailHalt entity.
+// If the MailHalt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MailHaltMutation) OldClearedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClearedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClearedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClearedAt: %w", err)
+	}
+	return oldValue.ClearedAt, nil
+}
+
+// ClearClearedAt clears the value of the "cleared_at" field.
+func (m *MailHaltMutation) ClearClearedAt() {
+	m.cleared_at = nil
+	m.clearedFields[mailhalt.FieldClearedAt] = struct{}{}
+}
+
+// ClearedAtCleared returns if the "cleared_at" field was cleared in this mutation.
+func (m *MailHaltMutation) ClearedAtCleared() bool {
+	_, ok := m.clearedFields[mailhalt.FieldClearedAt]
+	return ok
+}
+
+// ResetClearedAt resets all changes to the "cleared_at" field.
+func (m *MailHaltMutation) ResetClearedAt() {
+	m.cleared_at = nil
+	delete(m.clearedFields, mailhalt.FieldClearedAt)
+}
+
+// SetClearedBy sets the "cleared_by" field.
+func (m *MailHaltMutation) SetClearedBy(s string) {
+	m.cleared_by = &s
+}
+
+// ClearedBy returns the value of the "cleared_by" field in the mutation.
+func (m *MailHaltMutation) ClearedBy() (r string, exists bool) {
+	v := m.cleared_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClearedBy returns the old "cleared_by" field's value of the MailHalt entity.
+// If the MailHalt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MailHaltMutation) OldClearedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClearedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClearedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClearedBy: %w", err)
+	}
+	return oldValue.ClearedBy, nil
+}
+
+// ClearClearedBy clears the value of the "cleared_by" field.
+func (m *MailHaltMutation) ClearClearedBy() {
+	m.cleared_by = nil
+	m.clearedFields[mailhalt.FieldClearedBy] = struct{}{}
+}
+
+// ClearedByCleared returns if the "cleared_by" field was cleared in this mutation.
+func (m *MailHaltMutation) ClearedByCleared() bool {
+	_, ok := m.clearedFields[mailhalt.FieldClearedBy]
+	return ok
+}
+
+// ResetClearedBy resets all changes to the "cleared_by" field.
+func (m *MailHaltMutation) ResetClearedBy() {
+	m.cleared_by = nil
+	delete(m.clearedFields, mailhalt.FieldClearedBy)
+}
+
+// Where appends a list predicates to the MailHaltMutation builder.
+func (m *MailHaltMutation) Where(ps ...predicate.MailHalt) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the MailHaltMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *MailHaltMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MailHalt, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *MailHaltMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *MailHaltMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (MailHalt).
+func (m *MailHaltMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *MailHaltMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.scope != nil {
+		fields = append(fields, mailhalt.FieldScope)
+	}
+	if m.window != nil {
+		fields = append(fields, mailhalt.FieldWindow)
+	}
+	if m._limit != nil {
+		fields = append(fields, mailhalt.FieldLimit)
+	}
+	if m.halted_at != nil {
+		fields = append(fields, mailhalt.FieldHaltedAt)
+	}
+	if m.cleared_at != nil {
+		fields = append(fields, mailhalt.FieldClearedAt)
+	}
+	if m.cleared_by != nil {
+		fields = append(fields, mailhalt.FieldClearedBy)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *MailHaltMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case mailhalt.FieldScope:
+		return m.Scope()
+	case mailhalt.FieldWindow:
+		return m.Window()
+	case mailhalt.FieldLimit:
+		return m.Limit()
+	case mailhalt.FieldHaltedAt:
+		return m.HaltedAt()
+	case mailhalt.FieldClearedAt:
+		return m.ClearedAt()
+	case mailhalt.FieldClearedBy:
+		return m.ClearedBy()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *MailHaltMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case mailhalt.FieldScope:
+		return m.OldScope(ctx)
+	case mailhalt.FieldWindow:
+		return m.OldWindow(ctx)
+	case mailhalt.FieldLimit:
+		return m.OldLimit(ctx)
+	case mailhalt.FieldHaltedAt:
+		return m.OldHaltedAt(ctx)
+	case mailhalt.FieldClearedAt:
+		return m.OldClearedAt(ctx)
+	case mailhalt.FieldClearedBy:
+		return m.OldClearedBy(ctx)
+	}
+	return nil, fmt.Errorf("unknown MailHalt field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MailHaltMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case mailhalt.FieldScope:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetScope(v)
+		return nil
+	case mailhalt.FieldWindow:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWindow(v)
+		return nil
+	case mailhalt.FieldLimit:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLimit(v)
+		return nil
+	case mailhalt.FieldHaltedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHaltedAt(v)
+		return nil
+	case mailhalt.FieldClearedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClearedAt(v)
+		return nil
+	case mailhalt.FieldClearedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClearedBy(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MailHalt field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *MailHaltMutation) AddedFields() []string {
+	var fields []string
+	if m.add_limit != nil {
+		fields = append(fields, mailhalt.FieldLimit)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *MailHaltMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case mailhalt.FieldLimit:
+		return m.AddedLimit()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MailHaltMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case mailhalt.FieldLimit:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLimit(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MailHalt numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *MailHaltMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(mailhalt.FieldClearedAt) {
+		fields = append(fields, mailhalt.FieldClearedAt)
+	}
+	if m.FieldCleared(mailhalt.FieldClearedBy) {
+		fields = append(fields, mailhalt.FieldClearedBy)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *MailHaltMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *MailHaltMutation) ClearField(name string) error {
+	switch name {
+	case mailhalt.FieldClearedAt:
+		m.ClearClearedAt()
+		return nil
+	case mailhalt.FieldClearedBy:
+		m.ClearClearedBy()
+		return nil
+	}
+	return fmt.Errorf("unknown MailHalt nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *MailHaltMutation) ResetField(name string) error {
+	switch name {
+	case mailhalt.FieldScope:
+		m.ResetScope()
+		return nil
+	case mailhalt.FieldWindow:
+		m.ResetWindow()
+		return nil
+	case mailhalt.FieldLimit:
+		m.ResetLimit()
+		return nil
+	case mailhalt.FieldHaltedAt:
+		m.ResetHaltedAt()
+		return nil
+	case mailhalt.FieldClearedAt:
+		m.ResetClearedAt()
+		return nil
+	case mailhalt.FieldClearedBy:
+		m.ResetClearedBy()
+		return nil
+	}
+	return fmt.Errorf("unknown MailHalt field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *MailHaltMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *MailHaltMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *MailHaltMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *MailHaltMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *MailHaltMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *MailHaltMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *MailHaltMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown MailHalt unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *MailHaltMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown MailHalt edge %s", name)
 }
 
 // ManagerClaimMutation represents an operation that mutates the ManagerClaim nodes in the graph.
