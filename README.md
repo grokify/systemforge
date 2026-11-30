@@ -349,6 +349,9 @@ github.com/plexusone/systemforge/
 │   ├── middleware/        # Auth middleware
 │   └── ratelimit/         # Rate limiting with observability
 │
+├── analytics/             # Product analytics: registered events, hashed IDs
+│   └── posthog/           # PostHog sender
+│
 ├── observability/         # Vendor-agnostic observability
 │   ├── observability.go   # Core wrapper for omniobserve
 │   ├── middleware.go      # HTTP request tracing

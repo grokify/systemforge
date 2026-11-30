@@ -32,6 +32,7 @@ under `docs/specs/` and execute these decisions.
 | [ADR-023](ADR-023-email-code-sign-in.md) | Email One-Time Code Sign-In in SystemAuth | Accepted |
 | [ADR-024](ADR-024-names-are-supplied-not-derived.md) | Names Are Supplied, Not Derived from the Email Address | Accepted |
 | [ADR-025](ADR-025-sign-in-mail-budget.md) | A Deployment-Wide Budget for Sign-In Mail | Accepted |
+| [ADR-026](ADR-026-product-analytics.md) | Product Analytics and Vendor Senders | Accepted |
 
 ## Statuses
 
