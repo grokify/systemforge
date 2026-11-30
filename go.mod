@@ -2,6 +2,9 @@ module github.com/plexusone/systemforge
 
 go 1.26.10
 
+// The same code as v0.40.1. Use v0.42.0.
+retract v0.41.0
+
 // github.com/authzed/cel-go v0.30.0 rewrote cel.NewStaticOptimizer to return
 // (*StaticOptimizer, error) instead of *StaticOptimizer, breaking the build
 // of github.com/authzed/spicedb v1.56.0 (which requires cel-go v0.20.2 and
