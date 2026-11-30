@@ -161,6 +161,10 @@
          <lastmod>2026-11-30</lastmod>
     </url>
     <url>
+         <loc>https://plexusone.github.io/systemforge/design/adrs/ADR-026-product-analytics/</loc>
+         <lastmod>2026-11-30</lastmod>
+    </url>
+    <url>
          <loc>https://plexusone.github.io/systemforge/design/architecture/authorization/</loc>
          <lastmod>2026-11-30</lastmod>
     </url>
@@ -234,6 +238,10 @@
     </url>
     <url>
          <loc>https://plexusone.github.io/systemforge/guides/access-change-invalidation/</loc>
+         <lastmod>2026-11-30</lastmod>
+    </url>
+    <url>
+         <loc>https://plexusone.github.io/systemforge/guides/analytics/</loc>
          <lastmod>2026-11-30</lastmod>
     </url>
     <url>
@@ -594,6 +602,10 @@
     </url>
     <url>
          <loc>https://plexusone.github.io/systemforge/releases/v0.40.1/</loc>
+         <lastmod>2026-11-30</lastmod>
+    </url>
+    <url>
+         <loc>https://plexusone.github.io/systemforge/releases/v0.41.0/</loc>
          <lastmod>2026-11-30</lastmod>
     </url>
     <url>
