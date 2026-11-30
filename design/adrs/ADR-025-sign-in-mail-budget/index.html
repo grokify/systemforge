@@ -4934,6 +4934,8 @@
       
         
       
+        
+      
     
     
     
@@ -5005,6 +5007,34 @@
     
   
     Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../releases/v0.40.1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v0.40.1
   
 
     
@@ -6610,7 +6640,7 @@ to do, rather than find out from people who stopped receiving codes.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">mail</span><span class="p">:</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">sign_in_budget</span><span class="p">:</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="nt">per_hour</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="nt">per_day</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">60</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="nt">per_day</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">40</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="nt">alert</span><span class="p">:</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">      </span><span class="nt">email</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">ops@example.com</span><span class="p p-Indicator">]</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">      </span><span class="nt">webhook_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${SYSTEMAUTH_ALERT_WEBHOOK_URL}</span>
@@ -6677,15 +6707,21 @@ to do, rather than find out from people who stopped receiving codes.</p>
 <li><strong>Counts live in the rate limit storage; the halt lives in the database.</strong>
    The windows use the same storage as the other limits, so replicas share
    them when they share that storage. With in-memory storage a restart resets
-   the counts, which can let one more window's worth through; the halt itself
-   is never lost. If recording a halt fails, the instance halts on its own
-   and alerts. Halts are a new table, <code>sf_mail_halts</code>, created by the schema
+   the counts, which can let one more window's worth through; a recorded halt
+   is never lost. If recording a halt fails, the instance stays halted on its
+   own, alerts once, and retries until the halt is recorded; a restart before
+   then forgets it. Halts are a new table, <code>sf_mail_halts</code>, created by the schema
    migration; a partial unique index allows one standing halt per scope.</li>
 </ol>
 <h2 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h2>
 <ul>
-<li>An attack on email sign-in costs at most a window's budget of mail and then
-  stops, instead of draining the provider's quota.</li>
+<li>An attack on email sign-in stops at a window's budget instead of draining
+  the provider's quota. It is not a strict cap over any 24 hours: across a
+  window boundary up to twice the daily budget can go out, and a restart with
+  in-memory counts adds more.</li>
+<li>Anyone who can use up the budget can turn email sign-in off until an
+  operator clears the halt. <code>per_client</code> should be well below <code>per_hour</code>, so
+  that takes several client addresses.</li>
 <li>While halted, people without a social account cannot sign in or sign up.
   That is the trade: a deliberate, visible outage of one method instead of a
   silent one of all mail.</li>

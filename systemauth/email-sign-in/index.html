@@ -4989,6 +4989,8 @@
       
         
       
+        
+      
     
     
     
@@ -5060,6 +5062,34 @@
     
   
     Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../releases/v0.40.1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v0.40.1
   
 
     
@@ -6873,7 +6903,7 @@ out (<a href="../../design/adrs/ADR-025-sign-in-mail-budget/">ADR-025</a>):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">mail</span><span class="p">:</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">sign_in_budget</span><span class="p">:</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">per_hour</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">per_day</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">60</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">per_day</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">40</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="nt">alert</span><span class="p">:</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">      </span><span class="nt">email</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">ops@example.com</span><span class="p p-Indicator">]</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">      </span><span class="nt">webhook_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${SYSTEMAUTH_ALERT_WEBHOOK_URL}</span>
@@ -6909,12 +6939,21 @@ mounts the same commands from <code>identity/systemauth/mailcmd</code>.
   too.
 - <strong>Choosing the numbers.</strong> Set the budget above your real peak, from
   <code>systemauth.email_code.sent</code> events, and below your provider's quota, so a
-  halt comes before the quota is gone. On a provider with a daily quota,
-  leave room under it for the alert and for other mail.
+  halt comes before the quota is gone. With in-memory storage a window
+  starts at the first message after the last one ended, so up to twice
+  <code>per_day</code> can go out in 24 hours across a boundary. For a provider with a
+  daily quota, keep the sum of <code>per_day</code> over every deployment that shares
+  the quota below half of it, less room for the alert and other mail.
+- <strong>Set <code>per_client</code> well below the budget.</strong> A halt stays until an operator
+  clears it, so anyone who can use up the budget can turn email sign-in off.
+  <code>per_client</code> defaults to 20 an hour; with <code>per_hour: 20</code>, one client
+  address can spend all of it. A <code>per_client</code> of 5 makes that take four.
+  People behind one shared address share the limit.
 - <strong>Counts and instances.</strong> The counts use the rate limit storage, so
   instances share them only when they share it; with in-memory storage a
-  restart resets them. The halt is in the database, so every instance sees
-  it.</p>
+  restart resets them, which adds another window's worth. The halt is in the
+  database, so every instance sees it. If it cannot be recorded, the instance
+  stays halted and retries until it can; until then a restart forgets it.</p>
 </li>
 </ul>
 <h2 id="applications">Applications<a class="headerlink" href="#applications" title="Permanent link">&para;</a></h2>
