@@ -31,7 +31,7 @@ to do, rather than find out from people who stopped receiving codes.
    mail:
      sign_in_budget:
        per_hour: 20
-       per_day: 60
+       per_day: 40
        alert:
          email: [ops@example.com]
          webhook_url: ${SYSTEMAUTH_ALERT_WEBHOOK_URL}
@@ -93,15 +93,21 @@ to do, rather than find out from people who stopped receiving codes.
 4. **Counts live in the rate limit storage; the halt lives in the database.**
    The windows use the same storage as the other limits, so replicas share
    them when they share that storage. With in-memory storage a restart resets
-   the counts, which can let one more window's worth through; the halt itself
-   is never lost. If recording a halt fails, the instance halts on its own
-   and alerts. Halts are a new table, `sf_mail_halts`, created by the schema
+   the counts, which can let one more window's worth through; a recorded halt
+   is never lost. If recording a halt fails, the instance stays halted on its
+   own, alerts once, and retries until the halt is recorded; a restart before
+   then forgets it. Halts are a new table, `sf_mail_halts`, created by the schema
    migration; a partial unique index allows one standing halt per scope.
 
 ## Consequences
 
-- An attack on email sign-in costs at most a window's budget of mail and then
-  stops, instead of draining the provider's quota.
+- An attack on email sign-in stops at a window's budget instead of draining
+  the provider's quota. It is not a strict cap over any 24 hours: across a
+  window boundary up to twice the daily budget can go out, and a restart with
+  in-memory counts adds more.
+- Anyone who can use up the budget can turn email sign-in off until an
+  operator clears the halt. `per_client` should be well below `per_hour`, so
+  that takes several client addresses.
 - While halted, people without a social account cannot sign in or sign up.
   That is the trade: a deliberate, visible outage of one method instead of a
   silent one of all mail.

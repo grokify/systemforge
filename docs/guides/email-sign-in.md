@@ -33,9 +33,10 @@ mail:
     security: tls
     username: resend
     password: ${SYSTEMAUTH_SMTP_PASSWORD}
+  per_client: {requests: 5, period: 1h}   # so one client cannot spend the budget
   sign_in_budget:        # deployment-wide; halts sign-in mail when used up
     per_hour: 20
-    per_day: 60
+    per_day: 40
     alert:
       email: [ops@example.com]
       webhook_url: ${SYSTEMAUTH_ALERT_WEBHOOK_URL}   # Slack or Discord

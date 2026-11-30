@@ -142,7 +142,7 @@ out ([ADR-025](../design/adrs/ADR-025-sign-in-mail-budget.md)):
 mail:
   sign_in_budget:
     per_hour: 20
-    per_day: 60
+    per_day: 40
     alert:
       email: [ops@example.com]
       webhook_url: ${SYSTEMAUTH_ALERT_WEBHOOK_URL}
@@ -180,12 +180,21 @@ mail:
   too.
 - **Choosing the numbers.** Set the budget above your real peak, from
   `systemauth.email_code.sent` events, and below your provider's quota, so a
-  halt comes before the quota is gone. On a provider with a daily quota,
-  leave room under it for the alert and for other mail.
+  halt comes before the quota is gone. With in-memory storage a window
+  starts at the first message after the last one ended, so up to twice
+  `per_day` can go out in 24 hours across a boundary. For a provider with a
+  daily quota, keep the sum of `per_day` over every deployment that shares
+  the quota below half of it, less room for the alert and other mail.
+- **Set `per_client` well below the budget.** A halt stays until an operator
+  clears it, so anyone who can use up the budget can turn email sign-in off.
+  `per_client` defaults to 20 an hour; with `per_hour: 20`, one client
+  address can spend all of it. A `per_client` of 5 makes that take four.
+  People behind one shared address share the limit.
 - **Counts and instances.** The counts use the rate limit storage, so
   instances share them only when they share it; with in-memory storage a
-  restart resets them. The halt is in the database, so every instance sees
-  it.
+  restart resets them, which adds another window's worth. The halt is in the
+  database, so every instance sees it. If it cannot be recorded, the instance
+  stays halted and retries until it can; until then a restart forgets it.
 
 ## Applications
 
