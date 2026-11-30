@@ -9,6 +9,26 @@
   ],
   "releases": [
     {
+      "version": "v0.41.0",
+      "date": "2026-11-30",
+      "highlights": [
+        { "description": "Server-side product analytics for applications: registered events only, people and organizations as keyed hashes, and off unless an application sets it up (ADR-026)" }
+      ],
+      "upgradeGuide": [
+        { "description": "No migration and no change in behavior. Choose an application's `TELEMETRY_ID_KEY` before its first event, since it cannot be rotated" }
+      ],
+      "added": [
+        { "description": "Package `analytics`: `Client`, `Events` with `StandardEvents` and `MergeEvents`, the `Sender` port, `DistinctID` and `OrganizationRef`, and a bounded queue that never blocks the caller" },
+        { "description": "Package `analytics/posthog`: a sender that uses only the standard library, without person profiles or location, and `FromEnv`" }
+      ],
+      "documentation": [
+        { "description": "ADR-026, on product analytics and when a vendor sender may be part of SystemForge, and the product analytics guide" }
+      ],
+      "tests": [
+        { "description": "Hashing, the registry, removed properties, the queue, timeouts, and the PostHog request" }
+      ]
+    },
+    {
       "version": "v0.40.1",
       "date": "2026-11-29",
       "highlights": [

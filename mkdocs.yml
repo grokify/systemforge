@@ -64,6 +64,7 @@ nav:
     - Selling Plans from the Console: guides/billing.md
     - Key Management: guides/key-management.md
     - Launching with Email Sign-In: guides/email-sign-in.md
+    - Product Analytics: guides/analytics.md
     - Minimum Sign-Up Age: guides/signup-age.md
     - Invite-Gated Sign-Up: guides/invite-gated-signup.md
     - Browser Cookies: guides/cookies.md
@@ -170,6 +171,7 @@ nav:
       - "ADR-023: Email One-Time Code Sign-In": design/adrs/ADR-023-email-code-sign-in.md
       - "ADR-024: Names Are Supplied, Not Derived": design/adrs/ADR-024-names-are-supplied-not-derived.md
       - "ADR-025: A Budget for Sign-In Mail": design/adrs/ADR-025-sign-in-mail-budget.md
+      - "ADR-026: Product Analytics": design/adrs/ADR-026-product-analytics.md
     - ProductGraph:
       - PRD: design/productgraph/PRD.md
       - TRD: design/productgraph/TRD.md
@@ -178,6 +180,7 @@ nav:
   - Releases:
     - Overview: releases/index.md
     - Changelog: releases/changelog.md
+    - v0.41.0: releases/v0.41.0.md
     - v0.40.1: releases/v0.40.1.md
     - v0.40.0: releases/v0.40.0.md
     - v0.39.1: releases/v0.39.1.md

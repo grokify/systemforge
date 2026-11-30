@@ -4,11 +4,14 @@ Release notes, one file per version, newest first. The
 [changelog](changelog.md) is generated from `CHANGELOG.json` and lists every
 change with its commit.
 
-The latest release, [v0.40.1](v0.40.1.md), keeps a halt of sign-in mail in
-force when it cannot be recorded, and corrects the guidance on choosing the
-budget. It needs no migration after v0.40.0.
+The latest release, [v0.41.0](v0.41.0.md), adds server-side product analytics
+for applications. Nothing is sent unless an application sets it up, and it
+needs no migration.
 
-Before it, [v0.40.0](v0.40.0.md) added a budget for the whole
+Before it, [v0.40.1](v0.40.1.md) kept a halt of sign-in mail in force when it
+could not be recorded, and corrected the guidance on choosing the budget.
+
+[v0.40.0](v0.40.0.md) added a budget for the whole
 deployment's sign-in mail: when it runs out, sign-in mail halts until an
 operator clears it with `systemauth mail halt clear`, and the operator is
 alerted by mail and a Slack or Discord webhook. It adds a table to migrate
