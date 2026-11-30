@@ -235,6 +235,81 @@ func TestSignInBudgetHaltsWhenTheStoreFails(t *testing.T) {
 	}
 }
 
+// recoveringHalts fails writes until up is set.
+type recoveringHalts struct {
+	MemoryMailHaltStore
+	up bool
+}
+
+func (s *recoveringHalts) Halt(ctx context.Context, h MailHalt) (*MailHalt, bool, error) {
+	if !s.up {
+		return nil, false, errors.New("database down")
+	}
+	return s.MemoryMailHaltStore.Halt(ctx, h)
+}
+
+// A halt that could not be recorded stays in force past the cache's life,
+// alerts once, and is recorded, then clearable, once the store is back.
+func TestSignInBudgetUnsavedHaltStaysUntilRecorded(t *testing.T) {
+	ctx := context.Background()
+	store := &recoveringHalts{}
+	s, sender := newEmailLoginServer(t, nil, budgetMail(1, 0), nil, WithMailHaltStore(store))
+	now := time.Now()
+	s.mail.budget.now = func() time.Time { return now }
+	request := func(addr string) int {
+		return postIssuerForm(s, EmailLoginPath, url.Values{"email": {addr}, "return_to": {emailTestReturn}}).Code
+	}
+	if code := request("a@example.com"); code != http.StatusSeeOther {
+		t.Fatalf("first request: %d", code)
+	}
+	for i, addr := range []string{"b@example.com", "c@example.com", "d@example.com"} {
+		if code := request(addr); code != http.StatusServiceUnavailable {
+			t.Fatalf("request %d with the store down: %d, want 503", i, code)
+		}
+		now = now.Add(mailHaltCacheTTL + time.Second)
+	}
+
+	store.up = true
+	if code := request("e@example.com"); code != http.StatusServiceUnavailable {
+		t.Fatalf("store back, halt not cleared: %d, want 503", code)
+	}
+	h, err := store.Standing(ctx, MailHaltScopeSignIn)
+	if err != nil || h == nil {
+		t.Fatalf("halt not recorded once the store was back: %+v %v", h, err)
+	}
+	if got := len(alertsTo(sender, "ops@example.com")); got != 1 {
+		t.Errorf("alerts = %d, want 1", got)
+	}
+
+	if _, err := store.Clear(ctx, MailHaltScopeSignIn, "ops", now); err != nil {
+		t.Fatal(err)
+	}
+	now = now.Add(mailHaltCacheTTL + time.Second)
+	if code := request("f@example.com"); code != http.StatusSeeOther {
+		t.Errorf("after clearing: %d, want 303", code)
+	}
+}
+
+// Requests that run out together while the store is down alert once.
+func TestSignInBudgetUnsavedHaltAlertsOnceUnderConcurrency(t *testing.T) {
+	mail := budgetMail(1, 0)
+	mail.SignInBudget.Alert.Email = []string{"oncall@example.com"}
+	s, sender := newEmailLoginServer(t, nil, mail, nil, WithMailHaltStore(&failingHalts{}))
+	b := s.mail.budget
+	var wg sync.WaitGroup
+	for range 8 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			b.trip(context.Background(), b.windows[0])
+		}()
+	}
+	wg.Wait()
+	if got := len(alertsTo(sender, "oncall@example.com")); got != 1 {
+		t.Errorf("alerts = %d, want 1", got)
+	}
+}
+
 func TestSignInBudgetConfigValidation(t *testing.T) {
 	alert := &MailAlertConfig{Email: []string{"ops@example.com"}}
 	cases := map[string]*SignInBudgetConfig{

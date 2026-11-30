@@ -246,6 +246,9 @@ type signInBudget struct {
 	cached   *MailHalt // the standing halt last read, or nil
 	cachedAt time.Time
 	read     bool // whether the halt has been read at all
+	// unsaved is a halt this instance could not record. It stays in force
+	// here, and recording it is retried, until the store takes it.
+	unsaved *MailHalt
 }
 
 // newSignInBudget builds the budget for cfg, or nil without one.
@@ -292,6 +295,18 @@ func (b *signInBudget) halted(ctx context.Context) *MailHalt {
 	defer b.mu.Unlock()
 	now := b.now()
 	if b.read && now.Sub(b.cachedAt) < mailHaltCacheTTL {
+		return b.cached
+	}
+	if b.unsaved != nil {
+		// The store has no record of this halt, so finding none standing
+		// does not mean it was cleared. It was alerted when it tripped.
+		b.cachedAt = now
+		standing, _, err := b.halts.Halt(ctx, *b.unsaved)
+		if err != nil {
+			LoggerFromContext(ctx).Error("recording the sign-in mail halt again; this instance stays halted", "error", err)
+			return b.cached
+		}
+		b.cached, b.unsaved = standing, nil
 		return b.cached
 	}
 	h, err := b.halts.Standing(ctx, MailHaltScopeSignIn)
@@ -348,12 +363,20 @@ func (b *signInBudget) trip(ctx context.Context, w budgetWindow) {
 	logger := LoggerFromContext(ctx)
 	h := MailHalt{Scope: MailHaltScopeSignIn, Window: w.name, Limit: w.limit.Rate, HaltedAt: b.now().UTC()}
 	standing, created, err := b.halts.Halt(ctx, h)
-	if err != nil {
-		logger.Error("recording the sign-in mail halt; halting this instance only", "error", err)
-		h.ID = uuid.New()
-		standing, created = &h, true
-	}
 	b.mu.Lock()
+	if err != nil {
+		logger.Error("recording the sign-in mail halt; halting this instance until it is recorded", "error", err)
+		// Requests that run out together share one unsaved halt, so it is
+		// alerted once.
+		created = b.unsaved == nil
+		if created {
+			h.ID = uuid.New()
+			b.unsaved = &h
+		}
+		standing = b.unsaved
+	} else {
+		b.unsaved = nil
+	}
 	b.cached, b.cachedAt, b.read = standing, b.now(), true
 	b.mu.Unlock()
 	if !created {
