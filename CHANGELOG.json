@@ -9,6 +9,26 @@
   ],
   "releases": [
     {
+      "version": "v0.40.1",
+      "date": "2026-11-29",
+      "highlights": [
+        { "description": "A halt of sign-in mail that cannot be recorded stays in force until it is" }
+      ],
+      "upgradeGuide": [
+        { "description": "No migration after v0.40.0. With `mail.sign_in_budget`, set `per_client` well below the budget and keep `per_day` below half the provider's daily quota" }
+      ],
+      "fixed": [
+        { "description": "When the database refused a sign-in mail halt, the instance resumed after 30 seconds with its budget reset and alerted again; it now stays halted and retries recording it" },
+        { "description": "Requests that ran out together while a halt could not be recorded each sent an alert" }
+      ],
+      "documentation": [
+        { "description": "`per_day` is not a strict cap over 24 hours, and the default `per_client` lets one client address spend a budget of 20 an hour" }
+      ],
+      "tests": [
+        { "description": "An unrecorded halt past the cache's life, its recording and clearing, and one alert under concurrent requests" }
+      ]
+    },
+    {
       "version": "v0.40.0",
       "date": "2026-11-28",
       "highlights": [
