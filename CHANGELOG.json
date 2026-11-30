@@ -9,7 +9,7 @@
   ],
   "releases": [
     {
-      "version": "v0.41.0",
+      "version": "v0.42.0",
       "date": "2026-11-30",
       "highlights": [
         { "description": "Server-side product analytics for applications: registered events only, people and organizations as keyed hashes, and off unless an application sets it up (ADR-026)" }
@@ -26,6 +26,13 @@
       ],
       "tests": [
         { "description": "Hashing, the registry, removed properties, the queue, timeouts, and the PostHog request" }
+      ]
+    },
+    {
+      "version": "v0.41.0",
+      "date": "2026-11-30",
+      "highlights": [
+        { "description": "The same code as v0.40.1, and retracted: use v0.42.0, which has product analytics" }
       ]
     },
     {
