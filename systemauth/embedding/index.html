@@ -5000,6 +5000,8 @@
       
         
       
+        
+      
     
     
     
@@ -5071,6 +5073,34 @@
     
   
     Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../releases/v0.43.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v0.43.0
   
 
     
@@ -6913,7 +6943,7 @@ and consent grants in the database (see
 <p><code>Ready(ctx)</code> runs the same checks as <code>GET /readyz</code> (the database ping); wire it
 into the host's own readiness endpoint.</p>
 <h2 id="database">Database<a class="headerlink" href="#database" title="Permanent link">&para;</a></h2>
-<p>The package links the PostgreSQL (<code>pgx</code>) and SQLite (<code>go-sqlite3</code>, cgo)
+<p>The package links the PostgreSQL (<code>pgx</code>) and SQLite (<code>modernc.org/sqlite</code>, pure Go)
 drivers. SystemAuth's tables can share a PostgreSQL database with the host's
 applications only if their schemas do not collide; a separate database (or
 <code>Options.DB</code> on a dedicated database) is simpler to operate and to back up.</p>
