@@ -9,6 +9,29 @@
   ],
   "releases": [
     {
+      "version": "v0.44.0",
+      "date": "2026-11-30",
+      "highlights": [
+        { "description": "Plans are sold through Stripe Managed Payments by default, or in the account's own name with `billing.seller: self`" }
+      ],
+      "upgradeGuide": [
+        { "description": "A deployment with a Stripe key sets `billing.tax_code`, and activates Managed Payments and runs `billing sync`, or sets `billing.seller: self` to keep selling in its own name; it refuses to start with neither. Free mode is unaffected. No migration" },
+        { "description": "A host that calls `billing.NewStripe` sets `StripeConfig.Seller` to `SellerSelf`, or `TaxCode`; a spec with a marketplace needs `SellerSelf`" }
+      ],
+      "added": [
+        { "description": "`billing.seller` and `billing.tax_code` in the SystemAuth configuration, and `Seller` and `TaxCode` in `billing.StripeConfig`" }
+      ],
+      "dependencies": [
+        { "description": "payforge v0.2.0 (from v0.1.1)" }
+      ],
+      "documentation": [
+        { "description": "Who sells, in the billing guide" }
+      ],
+      "tests": [
+        { "description": "The seller and tax code in the configuration and the Stripe client" }
+      ]
+    },
+    {
       "version": "v0.43.0",
       "date": "2026-11-30",
       "highlights": [
