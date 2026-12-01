@@ -30,6 +30,8 @@ type StripeConfig struct {
 	// TaxCode is the Stripe tax code of the plans and products. Required with
 	// SellerStripe.
 	TaxCode string
+	// Portal is what the customer portal says. A sync keeps the portal.
+	Portal payforgestripe.Portal
 }
 
 // NewStripe checks the configuration as payforge.CheckStartup does, and
@@ -52,7 +54,7 @@ func NewStripe(spec *pricingspec.Spec, cfg StripeConfig) (*payforgestripe.Client
 	}
 	client, err := payforgestripe.New(spec, payforgestripe.Config{
 		SecretKey: cfg.SecretKey, AllowedURLHosts: cfg.AllowedURLHosts, Locker: cfg.Locker,
-		Seller: cfg.Seller, TaxCode: cfg.TaxCode,
+		Seller: cfg.Seller, TaxCode: cfg.TaxCode, Portal: cfg.Portal,
 	})
 	if err != nil {
 		return nil, payforgestripe.Webhook{}, fmt.Errorf("billing: stripe client: %w", err)

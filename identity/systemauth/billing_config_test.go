@@ -29,3 +29,37 @@ func TestBillingSellerConfig(t *testing.T) {
 		}
 	}
 }
+
+func TestBillingPortalAndAppConfig(t *testing.T) {
+	app := func(name, url string) BillingConfig {
+		return BillingConfig{App: &BillingAppConfig{Name: name, URL: url}}
+	}
+	portal := func(privacy, terms string) BillingConfig {
+		return BillingConfig{Portal: BillingPortalConfig{PrivacyURL: privacy, TermsURL: terms}}
+	}
+	for _, tt := range []struct {
+		name string
+		b    BillingConfig
+		ok   bool
+	}{
+		{"an app", app("Boards", "https://app.example.com/"), true},
+		{"a local app", app("Boards", "http://app.localhost:8080/"), true},
+		{"a local address", app("Boards", "http://127.0.0.1:8080/"), true},
+		{"an app over http", app("Boards", "http://app.example.com/"), false},
+		{"an app with no name", app(" ", "https://app.example.com/"), false},
+		{"an app with no address", app("Boards", ""), false},
+		{"a path", app("Boards", "/app"), false},
+		{"another scheme", app("Boards", "javascript:alert(1)"), false},
+		{"another scheme on this machine", app("Boards", "ftp://localhost/"), false},
+		{"a user name", app("Boards", "https://user@app.example.com/"), false},
+		{"a host that only looks local", app("Boards", "http://localhost.example.com/"), false},
+		{"policies", portal("https://example.com/privacy", "https://example.com/terms"), true},
+		{"a policy over http", portal("http://example.com/privacy", ""), false},
+		{"local terms", portal("", "http://localhost/terms"), false},
+	} {
+		err := tt.b.validate(&Config{Console: &ConsoleConfig{}})
+		if tt.ok && err != nil || !tt.ok && !errors.Is(err, ErrInvalidBillingConfig) {
+			t.Errorf("%s: %v", tt.name, err)
+		}
+	}
+}

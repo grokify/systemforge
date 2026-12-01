@@ -96,6 +96,31 @@ func CancelAtPeriodEnd(v bool) predicate.Subscription {
 	return predicate.Subscription(sql.FieldEQ(FieldCancelAtPeriodEnd, v))
 }
 
+// BillingInterval applies equality check predicate on the "billing_interval" field. It's identical to BillingIntervalEQ.
+func BillingInterval(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldEQ(FieldBillingInterval, v))
+}
+
+// NextKind applies equality check predicate on the "next_kind" field. It's identical to NextKindEQ.
+func NextKind(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldEQ(FieldNextKind, v))
+}
+
+// NextAt applies equality check predicate on the "next_at" field. It's identical to NextAtEQ.
+func NextAt(v time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldEQ(FieldNextAt, v))
+}
+
+// NextPlan applies equality check predicate on the "next_plan" field. It's identical to NextPlanEQ.
+func NextPlan(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldEQ(FieldNextPlan, v))
+}
+
+// NextInterval applies equality check predicate on the "next_interval" field. It's identical to NextIntervalEQ.
+func NextInterval(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldEQ(FieldNextInterval, v))
+}
+
 // OperatorPlan applies equality check predicate on the "operator_plan" field. It's identical to OperatorPlanEQ.
 func OperatorPlan(v string) predicate.Subscription {
 	return predicate.Subscription(sql.FieldEQ(FieldOperatorPlan, v))
@@ -514,6 +539,316 @@ func CancelAtPeriodEndEQ(v bool) predicate.Subscription {
 // CancelAtPeriodEndNEQ applies the NEQ predicate on the "cancel_at_period_end" field.
 func CancelAtPeriodEndNEQ(v bool) predicate.Subscription {
 	return predicate.Subscription(sql.FieldNEQ(FieldCancelAtPeriodEnd, v))
+}
+
+// BillingIntervalEQ applies the EQ predicate on the "billing_interval" field.
+func BillingIntervalEQ(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldEQ(FieldBillingInterval, v))
+}
+
+// BillingIntervalNEQ applies the NEQ predicate on the "billing_interval" field.
+func BillingIntervalNEQ(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldNEQ(FieldBillingInterval, v))
+}
+
+// BillingIntervalIn applies the In predicate on the "billing_interval" field.
+func BillingIntervalIn(vs ...string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldIn(FieldBillingInterval, vs...))
+}
+
+// BillingIntervalNotIn applies the NotIn predicate on the "billing_interval" field.
+func BillingIntervalNotIn(vs ...string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldNotIn(FieldBillingInterval, vs...))
+}
+
+// BillingIntervalGT applies the GT predicate on the "billing_interval" field.
+func BillingIntervalGT(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldGT(FieldBillingInterval, v))
+}
+
+// BillingIntervalGTE applies the GTE predicate on the "billing_interval" field.
+func BillingIntervalGTE(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldGTE(FieldBillingInterval, v))
+}
+
+// BillingIntervalLT applies the LT predicate on the "billing_interval" field.
+func BillingIntervalLT(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldLT(FieldBillingInterval, v))
+}
+
+// BillingIntervalLTE applies the LTE predicate on the "billing_interval" field.
+func BillingIntervalLTE(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldLTE(FieldBillingInterval, v))
+}
+
+// BillingIntervalContains applies the Contains predicate on the "billing_interval" field.
+func BillingIntervalContains(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldContains(FieldBillingInterval, v))
+}
+
+// BillingIntervalHasPrefix applies the HasPrefix predicate on the "billing_interval" field.
+func BillingIntervalHasPrefix(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldHasPrefix(FieldBillingInterval, v))
+}
+
+// BillingIntervalHasSuffix applies the HasSuffix predicate on the "billing_interval" field.
+func BillingIntervalHasSuffix(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldHasSuffix(FieldBillingInterval, v))
+}
+
+// BillingIntervalEqualFold applies the EqualFold predicate on the "billing_interval" field.
+func BillingIntervalEqualFold(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldEqualFold(FieldBillingInterval, v))
+}
+
+// BillingIntervalContainsFold applies the ContainsFold predicate on the "billing_interval" field.
+func BillingIntervalContainsFold(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldContainsFold(FieldBillingInterval, v))
+}
+
+// NextKindEQ applies the EQ predicate on the "next_kind" field.
+func NextKindEQ(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldEQ(FieldNextKind, v))
+}
+
+// NextKindNEQ applies the NEQ predicate on the "next_kind" field.
+func NextKindNEQ(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldNEQ(FieldNextKind, v))
+}
+
+// NextKindIn applies the In predicate on the "next_kind" field.
+func NextKindIn(vs ...string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldIn(FieldNextKind, vs...))
+}
+
+// NextKindNotIn applies the NotIn predicate on the "next_kind" field.
+func NextKindNotIn(vs ...string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldNotIn(FieldNextKind, vs...))
+}
+
+// NextKindGT applies the GT predicate on the "next_kind" field.
+func NextKindGT(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldGT(FieldNextKind, v))
+}
+
+// NextKindGTE applies the GTE predicate on the "next_kind" field.
+func NextKindGTE(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldGTE(FieldNextKind, v))
+}
+
+// NextKindLT applies the LT predicate on the "next_kind" field.
+func NextKindLT(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldLT(FieldNextKind, v))
+}
+
+// NextKindLTE applies the LTE predicate on the "next_kind" field.
+func NextKindLTE(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldLTE(FieldNextKind, v))
+}
+
+// NextKindContains applies the Contains predicate on the "next_kind" field.
+func NextKindContains(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldContains(FieldNextKind, v))
+}
+
+// NextKindHasPrefix applies the HasPrefix predicate on the "next_kind" field.
+func NextKindHasPrefix(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldHasPrefix(FieldNextKind, v))
+}
+
+// NextKindHasSuffix applies the HasSuffix predicate on the "next_kind" field.
+func NextKindHasSuffix(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldHasSuffix(FieldNextKind, v))
+}
+
+// NextKindEqualFold applies the EqualFold predicate on the "next_kind" field.
+func NextKindEqualFold(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldEqualFold(FieldNextKind, v))
+}
+
+// NextKindContainsFold applies the ContainsFold predicate on the "next_kind" field.
+func NextKindContainsFold(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldContainsFold(FieldNextKind, v))
+}
+
+// NextAtEQ applies the EQ predicate on the "next_at" field.
+func NextAtEQ(v time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldEQ(FieldNextAt, v))
+}
+
+// NextAtNEQ applies the NEQ predicate on the "next_at" field.
+func NextAtNEQ(v time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldNEQ(FieldNextAt, v))
+}
+
+// NextAtIn applies the In predicate on the "next_at" field.
+func NextAtIn(vs ...time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldIn(FieldNextAt, vs...))
+}
+
+// NextAtNotIn applies the NotIn predicate on the "next_at" field.
+func NextAtNotIn(vs ...time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldNotIn(FieldNextAt, vs...))
+}
+
+// NextAtGT applies the GT predicate on the "next_at" field.
+func NextAtGT(v time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldGT(FieldNextAt, v))
+}
+
+// NextAtGTE applies the GTE predicate on the "next_at" field.
+func NextAtGTE(v time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldGTE(FieldNextAt, v))
+}
+
+// NextAtLT applies the LT predicate on the "next_at" field.
+func NextAtLT(v time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldLT(FieldNextAt, v))
+}
+
+// NextAtLTE applies the LTE predicate on the "next_at" field.
+func NextAtLTE(v time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldLTE(FieldNextAt, v))
+}
+
+// NextAtIsNil applies the IsNil predicate on the "next_at" field.
+func NextAtIsNil() predicate.Subscription {
+	return predicate.Subscription(sql.FieldIsNull(FieldNextAt))
+}
+
+// NextAtNotNil applies the NotNil predicate on the "next_at" field.
+func NextAtNotNil() predicate.Subscription {
+	return predicate.Subscription(sql.FieldNotNull(FieldNextAt))
+}
+
+// NextPlanEQ applies the EQ predicate on the "next_plan" field.
+func NextPlanEQ(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldEQ(FieldNextPlan, v))
+}
+
+// NextPlanNEQ applies the NEQ predicate on the "next_plan" field.
+func NextPlanNEQ(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldNEQ(FieldNextPlan, v))
+}
+
+// NextPlanIn applies the In predicate on the "next_plan" field.
+func NextPlanIn(vs ...string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldIn(FieldNextPlan, vs...))
+}
+
+// NextPlanNotIn applies the NotIn predicate on the "next_plan" field.
+func NextPlanNotIn(vs ...string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldNotIn(FieldNextPlan, vs...))
+}
+
+// NextPlanGT applies the GT predicate on the "next_plan" field.
+func NextPlanGT(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldGT(FieldNextPlan, v))
+}
+
+// NextPlanGTE applies the GTE predicate on the "next_plan" field.
+func NextPlanGTE(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldGTE(FieldNextPlan, v))
+}
+
+// NextPlanLT applies the LT predicate on the "next_plan" field.
+func NextPlanLT(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldLT(FieldNextPlan, v))
+}
+
+// NextPlanLTE applies the LTE predicate on the "next_plan" field.
+func NextPlanLTE(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldLTE(FieldNextPlan, v))
+}
+
+// NextPlanContains applies the Contains predicate on the "next_plan" field.
+func NextPlanContains(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldContains(FieldNextPlan, v))
+}
+
+// NextPlanHasPrefix applies the HasPrefix predicate on the "next_plan" field.
+func NextPlanHasPrefix(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldHasPrefix(FieldNextPlan, v))
+}
+
+// NextPlanHasSuffix applies the HasSuffix predicate on the "next_plan" field.
+func NextPlanHasSuffix(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldHasSuffix(FieldNextPlan, v))
+}
+
+// NextPlanEqualFold applies the EqualFold predicate on the "next_plan" field.
+func NextPlanEqualFold(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldEqualFold(FieldNextPlan, v))
+}
+
+// NextPlanContainsFold applies the ContainsFold predicate on the "next_plan" field.
+func NextPlanContainsFold(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldContainsFold(FieldNextPlan, v))
+}
+
+// NextIntervalEQ applies the EQ predicate on the "next_interval" field.
+func NextIntervalEQ(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldEQ(FieldNextInterval, v))
+}
+
+// NextIntervalNEQ applies the NEQ predicate on the "next_interval" field.
+func NextIntervalNEQ(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldNEQ(FieldNextInterval, v))
+}
+
+// NextIntervalIn applies the In predicate on the "next_interval" field.
+func NextIntervalIn(vs ...string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldIn(FieldNextInterval, vs...))
+}
+
+// NextIntervalNotIn applies the NotIn predicate on the "next_interval" field.
+func NextIntervalNotIn(vs ...string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldNotIn(FieldNextInterval, vs...))
+}
+
+// NextIntervalGT applies the GT predicate on the "next_interval" field.
+func NextIntervalGT(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldGT(FieldNextInterval, v))
+}
+
+// NextIntervalGTE applies the GTE predicate on the "next_interval" field.
+func NextIntervalGTE(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldGTE(FieldNextInterval, v))
+}
+
+// NextIntervalLT applies the LT predicate on the "next_interval" field.
+func NextIntervalLT(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldLT(FieldNextInterval, v))
+}
+
+// NextIntervalLTE applies the LTE predicate on the "next_interval" field.
+func NextIntervalLTE(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldLTE(FieldNextInterval, v))
+}
+
+// NextIntervalContains applies the Contains predicate on the "next_interval" field.
+func NextIntervalContains(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldContains(FieldNextInterval, v))
+}
+
+// NextIntervalHasPrefix applies the HasPrefix predicate on the "next_interval" field.
+func NextIntervalHasPrefix(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldHasPrefix(FieldNextInterval, v))
+}
+
+// NextIntervalHasSuffix applies the HasSuffix predicate on the "next_interval" field.
+func NextIntervalHasSuffix(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldHasSuffix(FieldNextInterval, v))
+}
+
+// NextIntervalEqualFold applies the EqualFold predicate on the "next_interval" field.
+func NextIntervalEqualFold(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldEqualFold(FieldNextInterval, v))
+}
+
+// NextIntervalContainsFold applies the ContainsFold predicate on the "next_interval" field.
+func NextIntervalContainsFold(v string) predicate.Subscription {
+	return predicate.Subscription(sql.FieldContainsFold(FieldNextInterval, v))
 }
 
 // OperatorPlanEQ applies the EQ predicate on the "operator_plan" field.

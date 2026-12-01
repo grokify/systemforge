@@ -734,6 +734,44 @@
           "type": "string",
           "pattern": "^txcd_[0-9]{8}$",
           "description": "Stripe tax code of the plans; required with the stripe seller"
+        },
+        "portal": {
+          "properties": {
+            "headline": {
+              "type": "string",
+              "description": "Shown in the portal"
+            },
+            "privacy_url": {
+              "type": "string",
+              "description": "https address of the privacy policy"
+            },
+            "terms_url": {
+              "type": "string",
+              "description": "https address of the terms"
+            },
+            "dashboard": {
+              "type": "boolean",
+              "description": "Leave the portal to the settings in the Stripe dashboard"
+            }
+          },
+          "additionalProperties": false,
+          "type": "object",
+          "description": "What the customer portal says"
+        },
+        "app": {
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Name shown on the link"
+            },
+            "url": {
+              "type": "string",
+              "description": "Address the link opens; https except on a loopback host"
+            }
+          },
+          "additionalProperties": false,
+          "type": "object",
+          "description": "The application the console's billing page links back to"
         }
       },
       "additionalProperties": false,

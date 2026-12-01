@@ -135,6 +135,76 @@ func (_c *SubscriptionCreate) SetNillableCancelAtPeriodEnd(v *bool) *Subscriptio
 	return _c
 }
 
+// SetBillingInterval sets the "billing_interval" field.
+func (_c *SubscriptionCreate) SetBillingInterval(v string) *SubscriptionCreate {
+	_c.mutation.SetBillingInterval(v)
+	return _c
+}
+
+// SetNillableBillingInterval sets the "billing_interval" field if the given value is not nil.
+func (_c *SubscriptionCreate) SetNillableBillingInterval(v *string) *SubscriptionCreate {
+	if v != nil {
+		_c.SetBillingInterval(*v)
+	}
+	return _c
+}
+
+// SetNextKind sets the "next_kind" field.
+func (_c *SubscriptionCreate) SetNextKind(v string) *SubscriptionCreate {
+	_c.mutation.SetNextKind(v)
+	return _c
+}
+
+// SetNillableNextKind sets the "next_kind" field if the given value is not nil.
+func (_c *SubscriptionCreate) SetNillableNextKind(v *string) *SubscriptionCreate {
+	if v != nil {
+		_c.SetNextKind(*v)
+	}
+	return _c
+}
+
+// SetNextAt sets the "next_at" field.
+func (_c *SubscriptionCreate) SetNextAt(v time.Time) *SubscriptionCreate {
+	_c.mutation.SetNextAt(v)
+	return _c
+}
+
+// SetNillableNextAt sets the "next_at" field if the given value is not nil.
+func (_c *SubscriptionCreate) SetNillableNextAt(v *time.Time) *SubscriptionCreate {
+	if v != nil {
+		_c.SetNextAt(*v)
+	}
+	return _c
+}
+
+// SetNextPlan sets the "next_plan" field.
+func (_c *SubscriptionCreate) SetNextPlan(v string) *SubscriptionCreate {
+	_c.mutation.SetNextPlan(v)
+	return _c
+}
+
+// SetNillableNextPlan sets the "next_plan" field if the given value is not nil.
+func (_c *SubscriptionCreate) SetNillableNextPlan(v *string) *SubscriptionCreate {
+	if v != nil {
+		_c.SetNextPlan(*v)
+	}
+	return _c
+}
+
+// SetNextInterval sets the "next_interval" field.
+func (_c *SubscriptionCreate) SetNextInterval(v string) *SubscriptionCreate {
+	_c.mutation.SetNextInterval(v)
+	return _c
+}
+
+// SetNillableNextInterval sets the "next_interval" field if the given value is not nil.
+func (_c *SubscriptionCreate) SetNillableNextInterval(v *string) *SubscriptionCreate {
+	if v != nil {
+		_c.SetNextInterval(*v)
+	}
+	return _c
+}
+
 // SetOperatorPlan sets the "operator_plan" field.
 func (_c *SubscriptionCreate) SetOperatorPlan(v string) *SubscriptionCreate {
 	_c.mutation.SetOperatorPlan(v)
@@ -275,6 +345,22 @@ func (_c *SubscriptionCreate) defaults() {
 		v := subscription.DefaultCancelAtPeriodEnd
 		_c.mutation.SetCancelAtPeriodEnd(v)
 	}
+	if _, ok := _c.mutation.BillingInterval(); !ok {
+		v := subscription.DefaultBillingInterval
+		_c.mutation.SetBillingInterval(v)
+	}
+	if _, ok := _c.mutation.NextKind(); !ok {
+		v := subscription.DefaultNextKind
+		_c.mutation.SetNextKind(v)
+	}
+	if _, ok := _c.mutation.NextPlan(); !ok {
+		v := subscription.DefaultNextPlan
+		_c.mutation.SetNextPlan(v)
+	}
+	if _, ok := _c.mutation.NextInterval(); !ok {
+		v := subscription.DefaultNextInterval
+		_c.mutation.SetNextInterval(v)
+	}
 	if _, ok := _c.mutation.OperatorNote(); !ok {
 		v := subscription.DefaultOperatorNote
 		_c.mutation.SetOperatorNote(v)
@@ -322,6 +408,18 @@ func (_c *SubscriptionCreate) check() error {
 	}
 	if _, ok := _c.mutation.CancelAtPeriodEnd(); !ok {
 		return &ValidationError{Name: "cancel_at_period_end", err: errors.New(`ent: missing required field "Subscription.cancel_at_period_end"`)}
+	}
+	if _, ok := _c.mutation.BillingInterval(); !ok {
+		return &ValidationError{Name: "billing_interval", err: errors.New(`ent: missing required field "Subscription.billing_interval"`)}
+	}
+	if _, ok := _c.mutation.NextKind(); !ok {
+		return &ValidationError{Name: "next_kind", err: errors.New(`ent: missing required field "Subscription.next_kind"`)}
+	}
+	if _, ok := _c.mutation.NextPlan(); !ok {
+		return &ValidationError{Name: "next_plan", err: errors.New(`ent: missing required field "Subscription.next_plan"`)}
+	}
+	if _, ok := _c.mutation.NextInterval(); !ok {
+		return &ValidationError{Name: "next_interval", err: errors.New(`ent: missing required field "Subscription.next_interval"`)}
 	}
 	if v, ok := _c.mutation.OperatorNote(); ok {
 		if err := subscription.OperatorNoteValidator(v); err != nil {
@@ -404,6 +502,26 @@ func (_c *SubscriptionCreate) createSpec() (*Subscription, *sqlgraph.CreateSpec)
 	if value, ok := _c.mutation.CancelAtPeriodEnd(); ok {
 		_spec.SetField(subscription.FieldCancelAtPeriodEnd, field.TypeBool, value)
 		_node.CancelAtPeriodEnd = value
+	}
+	if value, ok := _c.mutation.BillingInterval(); ok {
+		_spec.SetField(subscription.FieldBillingInterval, field.TypeString, value)
+		_node.BillingInterval = value
+	}
+	if value, ok := _c.mutation.NextKind(); ok {
+		_spec.SetField(subscription.FieldNextKind, field.TypeString, value)
+		_node.NextKind = value
+	}
+	if value, ok := _c.mutation.NextAt(); ok {
+		_spec.SetField(subscription.FieldNextAt, field.TypeTime, value)
+		_node.NextAt = &value
+	}
+	if value, ok := _c.mutation.NextPlan(); ok {
+		_spec.SetField(subscription.FieldNextPlan, field.TypeString, value)
+		_node.NextPlan = value
+	}
+	if value, ok := _c.mutation.NextInterval(); ok {
+		_spec.SetField(subscription.FieldNextInterval, field.TypeString, value)
+		_node.NextInterval = value
 	}
 	if value, ok := _c.mutation.OperatorPlan(); ok {
 		_spec.SetField(subscription.FieldOperatorPlan, field.TypeString, value)
@@ -617,6 +735,72 @@ func (u *SubscriptionUpsert) SetCancelAtPeriodEnd(v bool) *SubscriptionUpsert {
 // UpdateCancelAtPeriodEnd sets the "cancel_at_period_end" field to the value that was provided on create.
 func (u *SubscriptionUpsert) UpdateCancelAtPeriodEnd() *SubscriptionUpsert {
 	u.SetExcluded(subscription.FieldCancelAtPeriodEnd)
+	return u
+}
+
+// SetBillingInterval sets the "billing_interval" field.
+func (u *SubscriptionUpsert) SetBillingInterval(v string) *SubscriptionUpsert {
+	u.Set(subscription.FieldBillingInterval, v)
+	return u
+}
+
+// UpdateBillingInterval sets the "billing_interval" field to the value that was provided on create.
+func (u *SubscriptionUpsert) UpdateBillingInterval() *SubscriptionUpsert {
+	u.SetExcluded(subscription.FieldBillingInterval)
+	return u
+}
+
+// SetNextKind sets the "next_kind" field.
+func (u *SubscriptionUpsert) SetNextKind(v string) *SubscriptionUpsert {
+	u.Set(subscription.FieldNextKind, v)
+	return u
+}
+
+// UpdateNextKind sets the "next_kind" field to the value that was provided on create.
+func (u *SubscriptionUpsert) UpdateNextKind() *SubscriptionUpsert {
+	u.SetExcluded(subscription.FieldNextKind)
+	return u
+}
+
+// SetNextAt sets the "next_at" field.
+func (u *SubscriptionUpsert) SetNextAt(v time.Time) *SubscriptionUpsert {
+	u.Set(subscription.FieldNextAt, v)
+	return u
+}
+
+// UpdateNextAt sets the "next_at" field to the value that was provided on create.
+func (u *SubscriptionUpsert) UpdateNextAt() *SubscriptionUpsert {
+	u.SetExcluded(subscription.FieldNextAt)
+	return u
+}
+
+// ClearNextAt clears the value of the "next_at" field.
+func (u *SubscriptionUpsert) ClearNextAt() *SubscriptionUpsert {
+	u.SetNull(subscription.FieldNextAt)
+	return u
+}
+
+// SetNextPlan sets the "next_plan" field.
+func (u *SubscriptionUpsert) SetNextPlan(v string) *SubscriptionUpsert {
+	u.Set(subscription.FieldNextPlan, v)
+	return u
+}
+
+// UpdateNextPlan sets the "next_plan" field to the value that was provided on create.
+func (u *SubscriptionUpsert) UpdateNextPlan() *SubscriptionUpsert {
+	u.SetExcluded(subscription.FieldNextPlan)
+	return u
+}
+
+// SetNextInterval sets the "next_interval" field.
+func (u *SubscriptionUpsert) SetNextInterval(v string) *SubscriptionUpsert {
+	u.Set(subscription.FieldNextInterval, v)
+	return u
+}
+
+// UpdateNextInterval sets the "next_interval" field to the value that was provided on create.
+func (u *SubscriptionUpsert) UpdateNextInterval() *SubscriptionUpsert {
+	u.SetExcluded(subscription.FieldNextInterval)
 	return u
 }
 
@@ -881,6 +1065,83 @@ func (u *SubscriptionUpsertOne) SetCancelAtPeriodEnd(v bool) *SubscriptionUpsert
 func (u *SubscriptionUpsertOne) UpdateCancelAtPeriodEnd() *SubscriptionUpsertOne {
 	return u.Update(func(s *SubscriptionUpsert) {
 		s.UpdateCancelAtPeriodEnd()
+	})
+}
+
+// SetBillingInterval sets the "billing_interval" field.
+func (u *SubscriptionUpsertOne) SetBillingInterval(v string) *SubscriptionUpsertOne {
+	return u.Update(func(s *SubscriptionUpsert) {
+		s.SetBillingInterval(v)
+	})
+}
+
+// UpdateBillingInterval sets the "billing_interval" field to the value that was provided on create.
+func (u *SubscriptionUpsertOne) UpdateBillingInterval() *SubscriptionUpsertOne {
+	return u.Update(func(s *SubscriptionUpsert) {
+		s.UpdateBillingInterval()
+	})
+}
+
+// SetNextKind sets the "next_kind" field.
+func (u *SubscriptionUpsertOne) SetNextKind(v string) *SubscriptionUpsertOne {
+	return u.Update(func(s *SubscriptionUpsert) {
+		s.SetNextKind(v)
+	})
+}
+
+// UpdateNextKind sets the "next_kind" field to the value that was provided on create.
+func (u *SubscriptionUpsertOne) UpdateNextKind() *SubscriptionUpsertOne {
+	return u.Update(func(s *SubscriptionUpsert) {
+		s.UpdateNextKind()
+	})
+}
+
+// SetNextAt sets the "next_at" field.
+func (u *SubscriptionUpsertOne) SetNextAt(v time.Time) *SubscriptionUpsertOne {
+	return u.Update(func(s *SubscriptionUpsert) {
+		s.SetNextAt(v)
+	})
+}
+
+// UpdateNextAt sets the "next_at" field to the value that was provided on create.
+func (u *SubscriptionUpsertOne) UpdateNextAt() *SubscriptionUpsertOne {
+	return u.Update(func(s *SubscriptionUpsert) {
+		s.UpdateNextAt()
+	})
+}
+
+// ClearNextAt clears the value of the "next_at" field.
+func (u *SubscriptionUpsertOne) ClearNextAt() *SubscriptionUpsertOne {
+	return u.Update(func(s *SubscriptionUpsert) {
+		s.ClearNextAt()
+	})
+}
+
+// SetNextPlan sets the "next_plan" field.
+func (u *SubscriptionUpsertOne) SetNextPlan(v string) *SubscriptionUpsertOne {
+	return u.Update(func(s *SubscriptionUpsert) {
+		s.SetNextPlan(v)
+	})
+}
+
+// UpdateNextPlan sets the "next_plan" field to the value that was provided on create.
+func (u *SubscriptionUpsertOne) UpdateNextPlan() *SubscriptionUpsertOne {
+	return u.Update(func(s *SubscriptionUpsert) {
+		s.UpdateNextPlan()
+	})
+}
+
+// SetNextInterval sets the "next_interval" field.
+func (u *SubscriptionUpsertOne) SetNextInterval(v string) *SubscriptionUpsertOne {
+	return u.Update(func(s *SubscriptionUpsert) {
+		s.SetNextInterval(v)
+	})
+}
+
+// UpdateNextInterval sets the "next_interval" field to the value that was provided on create.
+func (u *SubscriptionUpsertOne) UpdateNextInterval() *SubscriptionUpsertOne {
+	return u.Update(func(s *SubscriptionUpsert) {
+		s.UpdateNextInterval()
 	})
 }
 
@@ -1323,6 +1584,83 @@ func (u *SubscriptionUpsertBulk) SetCancelAtPeriodEnd(v bool) *SubscriptionUpser
 func (u *SubscriptionUpsertBulk) UpdateCancelAtPeriodEnd() *SubscriptionUpsertBulk {
 	return u.Update(func(s *SubscriptionUpsert) {
 		s.UpdateCancelAtPeriodEnd()
+	})
+}
+
+// SetBillingInterval sets the "billing_interval" field.
+func (u *SubscriptionUpsertBulk) SetBillingInterval(v string) *SubscriptionUpsertBulk {
+	return u.Update(func(s *SubscriptionUpsert) {
+		s.SetBillingInterval(v)
+	})
+}
+
+// UpdateBillingInterval sets the "billing_interval" field to the value that was provided on create.
+func (u *SubscriptionUpsertBulk) UpdateBillingInterval() *SubscriptionUpsertBulk {
+	return u.Update(func(s *SubscriptionUpsert) {
+		s.UpdateBillingInterval()
+	})
+}
+
+// SetNextKind sets the "next_kind" field.
+func (u *SubscriptionUpsertBulk) SetNextKind(v string) *SubscriptionUpsertBulk {
+	return u.Update(func(s *SubscriptionUpsert) {
+		s.SetNextKind(v)
+	})
+}
+
+// UpdateNextKind sets the "next_kind" field to the value that was provided on create.
+func (u *SubscriptionUpsertBulk) UpdateNextKind() *SubscriptionUpsertBulk {
+	return u.Update(func(s *SubscriptionUpsert) {
+		s.UpdateNextKind()
+	})
+}
+
+// SetNextAt sets the "next_at" field.
+func (u *SubscriptionUpsertBulk) SetNextAt(v time.Time) *SubscriptionUpsertBulk {
+	return u.Update(func(s *SubscriptionUpsert) {
+		s.SetNextAt(v)
+	})
+}
+
+// UpdateNextAt sets the "next_at" field to the value that was provided on create.
+func (u *SubscriptionUpsertBulk) UpdateNextAt() *SubscriptionUpsertBulk {
+	return u.Update(func(s *SubscriptionUpsert) {
+		s.UpdateNextAt()
+	})
+}
+
+// ClearNextAt clears the value of the "next_at" field.
+func (u *SubscriptionUpsertBulk) ClearNextAt() *SubscriptionUpsertBulk {
+	return u.Update(func(s *SubscriptionUpsert) {
+		s.ClearNextAt()
+	})
+}
+
+// SetNextPlan sets the "next_plan" field.
+func (u *SubscriptionUpsertBulk) SetNextPlan(v string) *SubscriptionUpsertBulk {
+	return u.Update(func(s *SubscriptionUpsert) {
+		s.SetNextPlan(v)
+	})
+}
+
+// UpdateNextPlan sets the "next_plan" field to the value that was provided on create.
+func (u *SubscriptionUpsertBulk) UpdateNextPlan() *SubscriptionUpsertBulk {
+	return u.Update(func(s *SubscriptionUpsert) {
+		s.UpdateNextPlan()
+	})
+}
+
+// SetNextInterval sets the "next_interval" field.
+func (u *SubscriptionUpsertBulk) SetNextInterval(v string) *SubscriptionUpsertBulk {
+	return u.Update(func(s *SubscriptionUpsert) {
+		s.SetNextInterval(v)
+	})
+}
+
+// UpdateNextInterval sets the "next_interval" field to the value that was provided on create.
+func (u *SubscriptionUpsertBulk) UpdateNextInterval() *SubscriptionUpsertBulk {
+	return u.Update(func(s *SubscriptionUpsert) {
+		s.UpdateNextInterval()
 	})
 }
 

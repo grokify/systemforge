@@ -222,6 +222,11 @@ func entSubscriptionToSubscription(es *ent.Subscription) *Subscription {
 		CurrentPeriodStart: es.CurrentPeriodStart,
 		CurrentPeriodEnd:   es.CurrentPeriodEnd,
 		CancelAtPeriodEnd:  es.CancelAtPeriodEnd,
+		BillingInterval:    es.BillingInterval,
+		NextKind:           es.NextKind,
+		NextAt:             es.NextAt,
+		NextPlan:           es.NextPlan,
+		NextInterval:       es.NextInterval,
 		CreatedAt:          es.CreatedAt,
 		UpdatedAt:          es.UpdatedAt,
 	}

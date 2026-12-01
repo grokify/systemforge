@@ -42,6 +42,7 @@ type billingService struct {
 	client   *payforgestripe.Client
 	webhook  http.Handler
 	checkout *billing.CheckoutConfig
+	app      *billing.App
 }
 
 // openBilling builds billing from the configuration's billing section and
@@ -58,6 +59,9 @@ func (s *Service) openBilling(c *Config, opts Options) error {
 		return fmt.Errorf("%w: billing needs a database", systemauth.ErrInvalidBillingConfig)
 	}
 	b := &billingService{spec: opts.Pricing}
+	if a := c.Billing.App; a != nil {
+		b.app = &billing.App{Name: a.Name, URL: a.URL}
+	}
 	s.billing = b
 	if !c.Billing.Configured() {
 		s.logger.Warn("billing has no secret key: free mode, every organization is on the default plan unless an operator sets one",
@@ -80,6 +84,7 @@ func (s *Service) openBilling(c *Config, opts Options) error {
 		SecretKey: c.Billing.StripeSecretKey, WebhookSecrets: c.Billing.WebhookSecrets(),
 		AllowedURLHosts: hosts, Locker: locker,
 		Seller: payforgestripe.Seller(c.Billing.Seller), TaxCode: c.Billing.TaxCode,
+		Portal: billingPortal(c),
 	})
 	if err != nil {
 		return fmt.Errorf("systemauthsvc: billing: %w", err)
@@ -120,7 +125,7 @@ func (s *Service) billingConsole() (http.Handler, error) {
 		return nil, nil
 	}
 	cfg := billing.ConsoleConfig{
-		Spec: s.billing.spec, DB: s.client, Checkout: s.billing.checkout,
+		Spec: s.billing.spec, DB: s.client, Checkout: s.billing.checkout, App: s.billing.app,
 		Principal:      s.consolePrincipal,
 		WriteAuthError: s.writeBillingAuthError,
 		Role:           s.organizationRole,
@@ -128,6 +133,7 @@ func (s *Service) billingConsole() (http.Handler, error) {
 	}
 	if s.billing.client != nil {
 		cfg.Mode = string(s.billing.client.Mode())
+		cfg.TaxAdded = s.billing.client.Seller() == payforgestripe.SellerStripe
 	}
 	h, err := billing.NewConsole(cfg)
 	if err != nil {
@@ -190,23 +196,54 @@ func (s *Service) OrganizationPlan(ctx context.Context, org uuid.UUID) (pricings
 	return plan, err
 }
 
-// SyncPrices creates or updates the payment provider's products and prices
-// from the pricing spec, or with dryRun reports what it would change. It
+// SyncPrices creates or updates the payment provider's products, prices and
+// customer portal from the pricing spec, or with dryRun reports what it would change. It
 // reads only the configuration's billing section, so it runs without starting
 // the service, and fails with ErrBillingNotConfigured when there is none.
 func SyncPrices(ctx context.Context, cfg *Config, spec *pricingspec.Spec, dryRun bool) (payforgestripe.SyncReport, error) {
+	client, err := billingClient(cfg, spec)
+	if err != nil {
+		return payforgestripe.SyncReport{}, err
+	}
+	return client.Sync(ctx, dryRun)
+}
+
+// CheckBilling reports whether the payment provider's account is set up for the
+// configuration and the pricing spec: the products, prices and portal a sync
+// keeps, what the key may read, and the webhook endpoint. It writes nothing, and
+// like SyncPrices runs without starting the service.
+func CheckBilling(ctx context.Context, cfg *Config, spec *pricingspec.Spec) (payforgestripe.CheckReport, error) {
+	client, err := billingClient(cfg, spec)
+	if err != nil {
+		return payforgestripe.CheckReport{}, err
+	}
+	return client.Check(ctx, BillingWebhookURL(cfg))
+}
+
+// BillingWebhookURL is the address the payment provider posts events to.
+func BillingWebhookURL(cfg *Config) string {
+	return strings.TrimRight(cfg.Issuer, "/") + BillingWebhookPath
+}
+
+func billingClient(cfg *Config, spec *pricingspec.Spec) (*payforgestripe.Client, error) {
 	if cfg == nil || !cfg.Billing.Configured() {
-		return payforgestripe.SyncReport{}, ErrBillingNotConfigured
+		return nil, ErrBillingNotConfigured
 	}
 	if spec == nil {
-		return payforgestripe.SyncReport{}, errors.New("systemauthsvc: syncing prices needs a pricing spec")
+		return nil, errors.New("systemauthsvc: billing needs a pricing spec")
 	}
 	client, err := payforgestripe.New(spec, payforgestripe.Config{
 		SecretKey: cfg.Billing.StripeSecretKey,
 		Seller:    payforgestripe.Seller(cfg.Billing.Seller), TaxCode: cfg.Billing.TaxCode,
+		Portal: billingPortal(cfg),
 	})
 	if err != nil {
-		return payforgestripe.SyncReport{}, fmt.Errorf("systemauthsvc: billing: %w", err)
+		return nil, fmt.Errorf("systemauthsvc: billing: %w", err)
 	}
-	return client.Sync(ctx, dryRun)
+	return client, nil
+}
+
+func billingPortal(cfg *Config) payforgestripe.Portal {
+	p := cfg.Billing.Portal
+	return payforgestripe.Portal{Headline: p.Headline, PrivacyPolicyURL: p.PrivacyURL, TermsURL: p.TermsURL, Dashboard: p.Dashboard}
 }

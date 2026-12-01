@@ -43995,6 +43995,11 @@ type SubscriptionMutation struct {
 	stripe_subscription_id *string
 	stripe_customer_id     *string
 	cancel_at_period_end   *bool
+	billing_interval       *string
+	next_kind              *string
+	next_at                *time.Time
+	next_plan              *string
+	next_interval          *string
 	operator_plan          *string
 	operator_note          *string
 	operator_set_at        *time.Time
@@ -44475,6 +44480,199 @@ func (m *SubscriptionMutation) ResetCancelAtPeriodEnd() {
 	m.cancel_at_period_end = nil
 }
 
+// SetBillingInterval sets the "billing_interval" field.
+func (m *SubscriptionMutation) SetBillingInterval(s string) {
+	m.billing_interval = &s
+}
+
+// BillingInterval returns the value of the "billing_interval" field in the mutation.
+func (m *SubscriptionMutation) BillingInterval() (r string, exists bool) {
+	v := m.billing_interval
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBillingInterval returns the old "billing_interval" field's value of the Subscription entity.
+// If the Subscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubscriptionMutation) OldBillingInterval(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBillingInterval is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBillingInterval requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBillingInterval: %w", err)
+	}
+	return oldValue.BillingInterval, nil
+}
+
+// ResetBillingInterval resets all changes to the "billing_interval" field.
+func (m *SubscriptionMutation) ResetBillingInterval() {
+	m.billing_interval = nil
+}
+
+// SetNextKind sets the "next_kind" field.
+func (m *SubscriptionMutation) SetNextKind(s string) {
+	m.next_kind = &s
+}
+
+// NextKind returns the value of the "next_kind" field in the mutation.
+func (m *SubscriptionMutation) NextKind() (r string, exists bool) {
+	v := m.next_kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNextKind returns the old "next_kind" field's value of the Subscription entity.
+// If the Subscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubscriptionMutation) OldNextKind(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNextKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNextKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNextKind: %w", err)
+	}
+	return oldValue.NextKind, nil
+}
+
+// ResetNextKind resets all changes to the "next_kind" field.
+func (m *SubscriptionMutation) ResetNextKind() {
+	m.next_kind = nil
+}
+
+// SetNextAt sets the "next_at" field.
+func (m *SubscriptionMutation) SetNextAt(t time.Time) {
+	m.next_at = &t
+}
+
+// NextAt returns the value of the "next_at" field in the mutation.
+func (m *SubscriptionMutation) NextAt() (r time.Time, exists bool) {
+	v := m.next_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNextAt returns the old "next_at" field's value of the Subscription entity.
+// If the Subscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubscriptionMutation) OldNextAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNextAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNextAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNextAt: %w", err)
+	}
+	return oldValue.NextAt, nil
+}
+
+// ClearNextAt clears the value of the "next_at" field.
+func (m *SubscriptionMutation) ClearNextAt() {
+	m.next_at = nil
+	m.clearedFields[subscription.FieldNextAt] = struct{}{}
+}
+
+// NextAtCleared returns if the "next_at" field was cleared in this mutation.
+func (m *SubscriptionMutation) NextAtCleared() bool {
+	_, ok := m.clearedFields[subscription.FieldNextAt]
+	return ok
+}
+
+// ResetNextAt resets all changes to the "next_at" field.
+func (m *SubscriptionMutation) ResetNextAt() {
+	m.next_at = nil
+	delete(m.clearedFields, subscription.FieldNextAt)
+}
+
+// SetNextPlan sets the "next_plan" field.
+func (m *SubscriptionMutation) SetNextPlan(s string) {
+	m.next_plan = &s
+}
+
+// NextPlan returns the value of the "next_plan" field in the mutation.
+func (m *SubscriptionMutation) NextPlan() (r string, exists bool) {
+	v := m.next_plan
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNextPlan returns the old "next_plan" field's value of the Subscription entity.
+// If the Subscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubscriptionMutation) OldNextPlan(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNextPlan is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNextPlan requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNextPlan: %w", err)
+	}
+	return oldValue.NextPlan, nil
+}
+
+// ResetNextPlan resets all changes to the "next_plan" field.
+func (m *SubscriptionMutation) ResetNextPlan() {
+	m.next_plan = nil
+}
+
+// SetNextInterval sets the "next_interval" field.
+func (m *SubscriptionMutation) SetNextInterval(s string) {
+	m.next_interval = &s
+}
+
+// NextInterval returns the value of the "next_interval" field in the mutation.
+func (m *SubscriptionMutation) NextInterval() (r string, exists bool) {
+	v := m.next_interval
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNextInterval returns the old "next_interval" field's value of the Subscription entity.
+// If the Subscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubscriptionMutation) OldNextInterval(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNextInterval is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNextInterval requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNextInterval: %w", err)
+	}
+	return oldValue.NextInterval, nil
+}
+
+// ResetNextInterval resets all changes to the "next_interval" field.
+func (m *SubscriptionMutation) ResetNextInterval() {
+	m.next_interval = nil
+}
+
 // SetOperatorPlan sets the "operator_plan" field.
 func (m *SubscriptionMutation) SetOperatorPlan(s string) {
 	m.operator_plan = &s
@@ -44755,7 +44953,7 @@ func (m *SubscriptionMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SubscriptionMutation) Fields() []string {
-	fields := make([]string, 0, 14)
+	fields := make([]string, 0, 19)
 	if m.organization != nil {
 		fields = append(fields, subscription.FieldOrganizationID)
 	}
@@ -44782,6 +44980,21 @@ func (m *SubscriptionMutation) Fields() []string {
 	}
 	if m.cancel_at_period_end != nil {
 		fields = append(fields, subscription.FieldCancelAtPeriodEnd)
+	}
+	if m.billing_interval != nil {
+		fields = append(fields, subscription.FieldBillingInterval)
+	}
+	if m.next_kind != nil {
+		fields = append(fields, subscription.FieldNextKind)
+	}
+	if m.next_at != nil {
+		fields = append(fields, subscription.FieldNextAt)
+	}
+	if m.next_plan != nil {
+		fields = append(fields, subscription.FieldNextPlan)
+	}
+	if m.next_interval != nil {
+		fields = append(fields, subscription.FieldNextInterval)
 	}
 	if m.operator_plan != nil {
 		fields = append(fields, subscription.FieldOperatorPlan)
@@ -44824,6 +45037,16 @@ func (m *SubscriptionMutation) Field(name string) (ent.Value, bool) {
 		return m.StripeCustomerID()
 	case subscription.FieldCancelAtPeriodEnd:
 		return m.CancelAtPeriodEnd()
+	case subscription.FieldBillingInterval:
+		return m.BillingInterval()
+	case subscription.FieldNextKind:
+		return m.NextKind()
+	case subscription.FieldNextAt:
+		return m.NextAt()
+	case subscription.FieldNextPlan:
+		return m.NextPlan()
+	case subscription.FieldNextInterval:
+		return m.NextInterval()
 	case subscription.FieldOperatorPlan:
 		return m.OperatorPlan()
 	case subscription.FieldOperatorNote:
@@ -44861,6 +45084,16 @@ func (m *SubscriptionMutation) OldField(ctx context.Context, name string) (ent.V
 		return m.OldStripeCustomerID(ctx)
 	case subscription.FieldCancelAtPeriodEnd:
 		return m.OldCancelAtPeriodEnd(ctx)
+	case subscription.FieldBillingInterval:
+		return m.OldBillingInterval(ctx)
+	case subscription.FieldNextKind:
+		return m.OldNextKind(ctx)
+	case subscription.FieldNextAt:
+		return m.OldNextAt(ctx)
+	case subscription.FieldNextPlan:
+		return m.OldNextPlan(ctx)
+	case subscription.FieldNextInterval:
+		return m.OldNextInterval(ctx)
 	case subscription.FieldOperatorPlan:
 		return m.OldOperatorPlan(ctx)
 	case subscription.FieldOperatorNote:
@@ -44943,6 +45176,41 @@ func (m *SubscriptionMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetCancelAtPeriodEnd(v)
 		return nil
+	case subscription.FieldBillingInterval:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBillingInterval(v)
+		return nil
+	case subscription.FieldNextKind:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNextKind(v)
+		return nil
+	case subscription.FieldNextAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNextAt(v)
+		return nil
+	case subscription.FieldNextPlan:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNextPlan(v)
+		return nil
+	case subscription.FieldNextInterval:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNextInterval(v)
+		return nil
 	case subscription.FieldOperatorPlan:
 		v, ok := value.(string)
 		if !ok {
@@ -45017,6 +45285,9 @@ func (m *SubscriptionMutation) ClearedFields() []string {
 	if m.FieldCleared(subscription.FieldStripeCustomerID) {
 		fields = append(fields, subscription.FieldStripeCustomerID)
 	}
+	if m.FieldCleared(subscription.FieldNextAt) {
+		fields = append(fields, subscription.FieldNextAt)
+	}
 	if m.FieldCleared(subscription.FieldOperatorPlan) {
 		fields = append(fields, subscription.FieldOperatorPlan)
 	}
@@ -45048,6 +45319,9 @@ func (m *SubscriptionMutation) ClearField(name string) error {
 		return nil
 	case subscription.FieldStripeCustomerID:
 		m.ClearStripeCustomerID()
+		return nil
+	case subscription.FieldNextAt:
+		m.ClearNextAt()
 		return nil
 	case subscription.FieldOperatorPlan:
 		m.ClearOperatorPlan()
@@ -45092,6 +45366,21 @@ func (m *SubscriptionMutation) ResetField(name string) error {
 		return nil
 	case subscription.FieldCancelAtPeriodEnd:
 		m.ResetCancelAtPeriodEnd()
+		return nil
+	case subscription.FieldBillingInterval:
+		m.ResetBillingInterval()
+		return nil
+	case subscription.FieldNextKind:
+		m.ResetNextKind()
+		return nil
+	case subscription.FieldNextAt:
+		m.ResetNextAt()
+		return nil
+	case subscription.FieldNextPlan:
+		m.ResetNextPlan()
+		return nil
+	case subscription.FieldNextInterval:
+		m.ResetNextInterval()
 		return nil
 	case subscription.FieldOperatorPlan:
 		m.ResetOperatorPlan()

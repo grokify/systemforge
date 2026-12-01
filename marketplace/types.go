@@ -307,6 +307,19 @@ type Subscription struct {
 	// CancelAtPeriodEnd indicates if subscription will cancel at period end.
 	CancelAtPeriodEnd bool `json:"cancelAtPeriodEnd"`
 
+	// BillingInterval is how the provider's subscription is billed, month or
+	// year; empty when not known.
+	BillingInterval string `json:"billingInterval,omitempty"`
+
+	// NextKind is what is set to happen to the subscription: "ends",
+	// "changes", or empty when it renews as it is. NextAt, NextPlan and
+	// NextInterval are when, and the plan the organization will be on.
+	// They are information: GrantedPlan does not depend on them.
+	NextKind     string     `json:"nextKind,omitempty"`
+	NextAt       *time.Time `json:"nextAt,omitempty"`
+	NextPlan     string     `json:"nextPlan,omitempty"`
+	NextInterval string     `json:"nextInterval,omitempty"`
+
 	// OperatorPlan is a plan the deployment's operator set by hand, or ""
 	// when there is none. While it is set it is the plan granted, whatever
 	// the status; billing events never change it. See GrantedPlan.

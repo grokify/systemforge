@@ -42,7 +42,7 @@ require (
 	github.com/plexusone/omniobserve v0.12.1
 	github.com/plexusone/omnistorage-core v0.6.0
 	github.com/plexusone/omnivault v0.6.1
-	github.com/plexusone/payforge v0.2.0
+	github.com/plexusone/payforge v0.3.0
 	github.com/plexusone/systemspec-pricingpackaging v0.2.0
 	github.com/redis/go-redis/v9 v9.24.1
 	github.com/spf13/cobra v1.10.2

@@ -59,6 +59,11 @@ type ConsoleConfig struct {
 	// Mode is the payment provider's mode, "test" or "live", shown so a
 	// test deployment is never mistaken for a live one.
 	Mode string
+	// TaxAdded is whether tax is added to the prices at checkout, so a page
+	// says so beside them.
+	TaxAdded bool
+	// App is where the console leads a person back to, when set.
+	App *App
 	// Principal returns the person signed in on r. Required.
 	Principal func(r *http.Request) (uuid.UUID, error)
 	// WriteAuthError answers a request whose Principal failed. Required.
@@ -71,6 +76,12 @@ type ConsoleConfig struct {
 	// see the plan.
 	ManageRoles []string
 	Logger      *slog.Logger
+}
+
+// App is the application an organization pays for, for a link back to it.
+type App struct {
+	Name string `json:"name"`
+	URL  string `json:"url"`
 }
 
 // Status is an organization's billing as the console shows it.
@@ -89,19 +100,44 @@ type Status struct {
 	// CanManage is whether the person may choose a plan and open the
 	// billing portal.
 	CanManage bool `json:"canManage"`
+	// TaxAdded is whether tax is added to the prices at checkout.
+	TaxAdded bool `json:"taxAdded,omitempty"`
+	// App is the application to return to, if the deployment names one.
+	App *App `json:"app,omitempty"`
 	// Pricing is the spec arranged for a page to render.
 	Pricing pricingspec.PricingView `json:"pricing"`
 }
 
 // SubscriptionStatus is the stored state of an organization's subscription.
 type SubscriptionStatus struct {
-	Plan              string    `json:"plan"`
-	Status            string    `json:"status"`
-	CurrentPeriodEnd  time.Time `json:"currentPeriodEnd"`
-	CancelAtPeriodEnd bool      `json:"cancelAtPeriodEnd"`
+	Plan string `json:"plan"`
+	// Interval is how it is billed, month or year; empty when not known.
+	Interval         string    `json:"interval,omitempty"`
+	Status           string    `json:"status"`
+	CurrentPeriodEnd time.Time `json:"currentPeriodEnd"`
+	// CancelAtPeriodEnd is whether it is set to end, as Next says with the date.
+	CancelAtPeriodEnd bool `json:"cancelAtPeriodEnd"`
+	// Next is what is set to happen to it, nil when it renews as it is.
+	Next *NextChange `json:"next,omitempty"`
 	// Paid is whether a payment provider subscription stands behind it,
 	// which the billing portal manages.
 	Paid bool `json:"paid"`
+}
+
+// NextChange is what is set to happen to a subscription: that it ends, such as
+// after a cancellation, or changes, such as a downgrade that waits for the end of
+// the period. It is information; the plan granted now does not depend on it.
+type NextChange struct {
+	// Kind is "ends" or "changes".
+	Kind string `json:"kind"`
+	// At is when, nil when the provider did not say.
+	At *time.Time `json:"at,omitempty"`
+	// Plan is the plan the organization will be on. It is empty for a change
+	// to something that is not a plan of the spec, or that is neither the plan
+	// nor the interval: a page then says only that the subscription changes.
+	Plan string `json:"plan,omitempty"`
+	// Interval is how that plan will be billed, empty when it is not.
+	Interval string `json:"interval,omitempty"`
 }
 
 // Console serves the console's billing section.
@@ -226,13 +262,18 @@ func (c *Console) status(w http.ResponseWriter, r *http.Request) {
 		Mode:       c.cfg.Mode,
 		Plan:       plan.ID,
 		CanManage:  c.checkout != nil && c.manages(role),
+		TaxAdded:   c.checkout != nil && c.cfg.TaxAdded,
+		App:        c.cfg.App,
 		Pricing:    c.cfg.Spec.PricingView(),
 	}
 	if sub != nil {
 		out.SetByOperator = sub.OperatorPlan != ""
 		out.Subscription = &SubscriptionStatus{
 			Plan: sub.PlanTier, Status: string(sub.Status), CurrentPeriodEnd: sub.CurrentPeriodEnd,
-			CancelAtPeriodEnd: sub.CancelAtPeriodEnd, Paid: sub.StripeSubscriptionID != "",
+			Interval: sub.BillingInterval, CancelAtPeriodEnd: sub.CancelAtPeriodEnd, Paid: sub.StripeSubscriptionID != "",
+		}
+		if sub.NextKind != "" {
+			out.Subscription.Next = &NextChange{Kind: sub.NextKind, At: sub.NextAt, Plan: sub.NextPlan, Interval: sub.NextInterval}
 		}
 	}
 	writeConsoleJSON(w, http.StatusOK, out)

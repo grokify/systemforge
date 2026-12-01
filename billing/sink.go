@@ -120,6 +120,10 @@ func (s *Sink) Apply(ctx context.Context, e payforge.Entitlement) error {
 	if err != nil || !ok {
 		return err
 	}
+	if e.NextUnknown {
+		s.log.WarnContext(ctx, "billing: the subscription's schedule could not be read, so a downgrade that waits may not be shown; the key needs read access to subscription schedules",
+			"organization_id", org, "event", e.EventID)
+	}
 	err = withTx(ctx, s.db, func(tx *ent.Tx) error {
 		c := tx.Client()
 		row, err := c.Subscription.Query().
@@ -137,7 +141,19 @@ func (s *Sink) Apply(ctx context.Context, e payforge.Entitlement) error {
 		}
 		status := subscriptionStatus(e)
 		if row != nil {
-			u := row.Update().SetPlanTier(e.Plan).SetStatus(status).SetCurrentPeriodEnd(end)
+			u := row.Update().SetPlanTier(e.Plan).SetStatus(status).SetCurrentPeriodEnd(end).
+				SetBillingInterval(string(e.Interval))
+			// What is next is kept when a schedule could not be read, rather
+			// than told to be nothing.
+			if !e.NextUnknown || e.Next.Kind != payforge.NextNothing {
+				u.SetNextKind(string(e.Next.Kind)).SetNextPlan(e.Next.Plan).SetNextInterval(string(e.Next.Interval)).
+					SetCancelAtPeriodEnd(e.Next.Kind == payforge.NextEnds)
+				if at := e.Next.At; at.IsZero() {
+					u.ClearNextAt()
+				} else {
+					u.SetNextAt(at)
+				}
+			}
 			if e.SubscriptionID != "" {
 				u.SetStripeSubscriptionID(e.SubscriptionID)
 			} else {
@@ -151,7 +167,12 @@ func (s *Sink) Apply(ctx context.Context, e payforge.Entitlement) error {
 			}
 		} else {
 			cr := c.Subscription.Create().SetOrganizationID(org).SetPlanTier(e.Plan).
-				SetStatus(status).SetCurrentPeriodEnd(end)
+				SetStatus(status).SetCurrentPeriodEnd(end).SetBillingInterval(string(e.Interval)).
+				SetNextKind(string(e.Next.Kind)).SetNextPlan(e.Next.Plan).SetNextInterval(string(e.Next.Interval)).
+				SetCancelAtPeriodEnd(e.Next.Kind == payforge.NextEnds)
+			if at := e.Next.At; !at.IsZero() {
+				cr.SetNextAt(at)
+			}
 			if e.SubscriptionID != "" {
 				cr.SetStripeSubscriptionID(e.SubscriptionID)
 			}

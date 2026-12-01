@@ -1060,6 +1060,11 @@ var schemaGraph = func() *sqlgraph.Schema {
 			subscription.FieldStripeSubscriptionID: {Type: field.TypeString, Column: subscription.FieldStripeSubscriptionID},
 			subscription.FieldStripeCustomerID:     {Type: field.TypeString, Column: subscription.FieldStripeCustomerID},
 			subscription.FieldCancelAtPeriodEnd:    {Type: field.TypeBool, Column: subscription.FieldCancelAtPeriodEnd},
+			subscription.FieldBillingInterval:      {Type: field.TypeString, Column: subscription.FieldBillingInterval},
+			subscription.FieldNextKind:             {Type: field.TypeString, Column: subscription.FieldNextKind},
+			subscription.FieldNextAt:               {Type: field.TypeTime, Column: subscription.FieldNextAt},
+			subscription.FieldNextPlan:             {Type: field.TypeString, Column: subscription.FieldNextPlan},
+			subscription.FieldNextInterval:         {Type: field.TypeString, Column: subscription.FieldNextInterval},
 			subscription.FieldOperatorPlan:         {Type: field.TypeString, Column: subscription.FieldOperatorPlan},
 			subscription.FieldOperatorNote:         {Type: field.TypeString, Column: subscription.FieldOperatorNote},
 			subscription.FieldOperatorSetAt:        {Type: field.TypeTime, Column: subscription.FieldOperatorSetAt},
@@ -7078,6 +7083,31 @@ func (f *SubscriptionFilter) WhereStripeCustomerID(p entql.StringP) {
 // WhereCancelAtPeriodEnd applies the entql bool predicate on the cancel_at_period_end field.
 func (f *SubscriptionFilter) WhereCancelAtPeriodEnd(p entql.BoolP) {
 	f.Where(p.Field(subscription.FieldCancelAtPeriodEnd))
+}
+
+// WhereBillingInterval applies the entql string predicate on the billing_interval field.
+func (f *SubscriptionFilter) WhereBillingInterval(p entql.StringP) {
+	f.Where(p.Field(subscription.FieldBillingInterval))
+}
+
+// WhereNextKind applies the entql string predicate on the next_kind field.
+func (f *SubscriptionFilter) WhereNextKind(p entql.StringP) {
+	f.Where(p.Field(subscription.FieldNextKind))
+}
+
+// WhereNextAt applies the entql time.Time predicate on the next_at field.
+func (f *SubscriptionFilter) WhereNextAt(p entql.TimeP) {
+	f.Where(p.Field(subscription.FieldNextAt))
+}
+
+// WhereNextPlan applies the entql string predicate on the next_plan field.
+func (f *SubscriptionFilter) WhereNextPlan(p entql.StringP) {
+	f.Where(p.Field(subscription.FieldNextPlan))
+}
+
+// WhereNextInterval applies the entql string predicate on the next_interval field.
+func (f *SubscriptionFilter) WhereNextInterval(p entql.StringP) {
+	f.Where(p.Field(subscription.FieldNextInterval))
 }
 
 // WhereOperatorPlan applies the entql string predicate on the operator_plan field.

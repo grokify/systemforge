@@ -279,7 +279,8 @@ var ErrInvalidConsoleConfig = errors.New("systemauth: invalid console configurat
 type BillingConfig struct {
 	// StripeSecretKey is the Stripe secret key, or a restricted key with
 	// write access to products, prices, customers, checkout sessions and
-	// the billing portal. Its mode, test or live, is the mode webhook
+	// the customer portal, and read access to subscriptions and subscription
+	// schedules. Its mode, test or live, is the mode webhook
 	// events must match. A secret: ${STRIPE_SECRET_KEY}.
 	StripeSecretKey string `json:"stripe_secret_key,omitempty" yaml:"stripe_secret_key,omitempty" jsonschema:"description=Stripe secret key; empty runs in free mode (supports secret references such as ${STRIPE_SECRET_KEY})"`
 
@@ -297,6 +298,31 @@ type BillingConfig struct {
 	// which billing sync sets on each product. Required with the stripe
 	// seller and a secret key.
 	TaxCode string `json:"tax_code,omitempty" yaml:"tax_code,omitempty" jsonschema:"pattern=^txcd_[0-9]{8}$,description=Stripe tax code of the plans; required with the stripe seller"`
+
+	// Portal is what the customer portal says, which billing sync keeps.
+	Portal BillingPortalConfig `json:"portal,omitempty" yaml:"portal,omitempty" jsonschema:"description=What the customer portal says"`
+
+	// App is where the console leads a person back to after they pay or look
+	// at billing: the application they came from.
+	App *BillingAppConfig `json:"app,omitempty" yaml:"app,omitempty" jsonschema:"description=The application the console's billing page links back to"`
+}
+
+// BillingPortalConfig is what the payment provider's customer portal says. What
+// it allows follows from the pricing spec.
+type BillingPortalConfig struct {
+	// Headline is shown in the portal.
+	Headline string `json:"headline,omitempty" yaml:"headline,omitempty" jsonschema:"description=Shown in the portal"`
+	// PrivacyURL and TermsURL are linked from the portal.
+	PrivacyURL string `json:"privacy_url,omitempty" yaml:"privacy_url,omitempty" jsonschema:"description=https address of the privacy policy"`
+	TermsURL   string `json:"terms_url,omitempty" yaml:"terms_url,omitempty" jsonschema:"description=https address of the terms"`
+	// Dashboard leaves the portal to the settings in Stripe's dashboard.
+	Dashboard bool `json:"dashboard,omitempty" yaml:"dashboard,omitempty" jsonschema:"description=Leave the portal to the settings in the Stripe dashboard"`
+}
+
+// BillingAppConfig is an application the console's billing page links back to.
+type BillingAppConfig struct {
+	Name string `json:"name" yaml:"name" jsonschema:"description=Name shown on the link"`
+	URL  string `json:"url" yaml:"url" jsonschema:"description=Address the link opens; https except on a loopback host"`
 }
 
 // Who sells to the buyer (BillingConfig.Seller).
@@ -326,7 +352,36 @@ func (b *BillingConfig) validate(c *Config) error {
 	case b.StripeSecretKey != "" && b.Seller != BillingSellerSelf && b.TaxCode == "":
 		return fmt.Errorf("%w: tax_code is required to sell through Stripe Managed Payments; set it, or seller: %s", ErrInvalidBillingConfig, BillingSellerSelf)
 	}
+	for _, f := range []struct{ name, url string }{{"portal.privacy_url", b.Portal.PrivacyURL}, {"portal.terms_url", b.Portal.TermsURL}} {
+		if f.url != "" && !webAddress(f.url, false) {
+			return fmt.Errorf("%w: %s must be an https address, got %q", ErrInvalidBillingConfig, f.name, f.url)
+		}
+	}
+	if b.App != nil {
+		if strings.TrimSpace(b.App.Name) == "" {
+			return fmt.Errorf("%w: app.name is required with an app", ErrInvalidBillingConfig)
+		}
+		if !webAddress(b.App.URL, true) {
+			return fmt.Errorf("%w: app.url must be an https address, or http on a loopback host, got %q", ErrInvalidBillingConfig, b.App.URL)
+		}
+	}
 	return nil
+}
+
+// webAddress reports whether raw is an absolute https address with no user name,
+// or, with loopback, an http one on this machine.
+func webAddress(raw string, loopback bool) bool {
+	u, err := url.Parse(raw)
+	if err != nil || u.Host == "" || u.User != nil {
+		return false
+	}
+	if u.Scheme == "https" {
+		return true
+	}
+	host := strings.ToLower(u.Hostname())
+	ip, err := netip.ParseAddr(host)
+	local := host == "localhost" || strings.HasSuffix(host, ".localhost") || err == nil && ip.IsLoopback()
+	return loopback && local && u.Scheme == "http"
 }
 
 // WebhookSecrets are the webhook signing secrets that are set. A reference

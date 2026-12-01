@@ -549,8 +549,8 @@ github.com/plexusone/omnivault v0.6.1 h1:f6u0ZMeUXVQOMdDpOyNUTcQaEk/7rZcYwXcM0K4
 github.com/plexusone/omnivault v0.6.1/go.mod h1:O7rmBG8aQUJbVK/qQdL4iAyy5aHsvTqNVijBId8NypU=
 github.com/plexusone/omniworkflow v0.1.1 h1:jKE0ZofNUpIzmnJu+0JaalRgm6rMDwGHiFTnVj7fSEI=
 github.com/plexusone/omniworkflow v0.1.1/go.mod h1:bIWgc2Km+knEuONI5+TmZz5SBB0JOtHDusimiEkb22Y=
-github.com/plexusone/payforge v0.2.0 h1:Gu6QmNuwGVFUrtvIHangtcq7C13oRKuE0I9yeKAIhdI=
-github.com/plexusone/payforge v0.2.0/go.mod h1:By3efmwl2iV6tl63f9+A/FmP2WTn21jUXBxgOLQ0++I=
+github.com/plexusone/payforge v0.3.0 h1:67UwQMGYZuAzyZapZpqyk7JgdBLfsyRdZ6auMr1fX9o=
+github.com/plexusone/payforge v0.3.0/go.mod h1:By3efmwl2iV6tl63f9+A/FmP2WTn21jUXBxgOLQ0++I=
 github.com/plexusone/systemspec-pricingpackaging v0.2.0 h1:qyO/iTgc6mW6DK4FXpAq+lAKgqfa0yFopp7Xkpn9pf0=
 github.com/plexusone/systemspec-pricingpackaging v0.2.0/go.mod h1:6dO0OOnGQrCLuhlRrw/DiQG7rqbr4xf6B8YeLaJuwbE=
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=

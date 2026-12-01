@@ -253,6 +253,26 @@ func (SubscriptionMixin) Fields() []ent.Field {
 		// that runs or tests the service, or one given a plan without
 		// paying. While it is set it is the plan granted, whatever the
 		// status; billing events never change it (ADR-022).
+		// What the provider's subscription is billed by, and what is set to
+		// happen to it, to tell people: an ending after a cancellation, or a
+		// change that waits for the end of the period. Information only: the
+		// plan and status decide what is granted.
+		field.String("billing_interval").
+			Default("").
+			Comment("How the subscription is billed (month or year), empty when not known"),
+		field.String("next_kind").
+			Default("").
+			Comment("What is set to happen to the subscription (ends or changes), empty for nothing"),
+		field.Time("next_at").
+			Optional().
+			Nillable().
+			Comment("When it is set to happen"),
+		field.String("next_plan").
+			Default("").
+			Comment("The plan the organization will be on then, empty when not known"),
+		field.String("next_interval").
+			Default("").
+			Comment("How that plan will be billed, empty when not known or not billed"),
 		field.String("operator_plan").
 			Optional().
 			Nillable().

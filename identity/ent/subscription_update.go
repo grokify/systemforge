@@ -174,6 +174,82 @@ func (_u *SubscriptionUpdate) SetNillableCancelAtPeriodEnd(v *bool) *Subscriptio
 	return _u
 }
 
+// SetBillingInterval sets the "billing_interval" field.
+func (_u *SubscriptionUpdate) SetBillingInterval(v string) *SubscriptionUpdate {
+	_u.mutation.SetBillingInterval(v)
+	return _u
+}
+
+// SetNillableBillingInterval sets the "billing_interval" field if the given value is not nil.
+func (_u *SubscriptionUpdate) SetNillableBillingInterval(v *string) *SubscriptionUpdate {
+	if v != nil {
+		_u.SetBillingInterval(*v)
+	}
+	return _u
+}
+
+// SetNextKind sets the "next_kind" field.
+func (_u *SubscriptionUpdate) SetNextKind(v string) *SubscriptionUpdate {
+	_u.mutation.SetNextKind(v)
+	return _u
+}
+
+// SetNillableNextKind sets the "next_kind" field if the given value is not nil.
+func (_u *SubscriptionUpdate) SetNillableNextKind(v *string) *SubscriptionUpdate {
+	if v != nil {
+		_u.SetNextKind(*v)
+	}
+	return _u
+}
+
+// SetNextAt sets the "next_at" field.
+func (_u *SubscriptionUpdate) SetNextAt(v time.Time) *SubscriptionUpdate {
+	_u.mutation.SetNextAt(v)
+	return _u
+}
+
+// SetNillableNextAt sets the "next_at" field if the given value is not nil.
+func (_u *SubscriptionUpdate) SetNillableNextAt(v *time.Time) *SubscriptionUpdate {
+	if v != nil {
+		_u.SetNextAt(*v)
+	}
+	return _u
+}
+
+// ClearNextAt clears the value of the "next_at" field.
+func (_u *SubscriptionUpdate) ClearNextAt() *SubscriptionUpdate {
+	_u.mutation.ClearNextAt()
+	return _u
+}
+
+// SetNextPlan sets the "next_plan" field.
+func (_u *SubscriptionUpdate) SetNextPlan(v string) *SubscriptionUpdate {
+	_u.mutation.SetNextPlan(v)
+	return _u
+}
+
+// SetNillableNextPlan sets the "next_plan" field if the given value is not nil.
+func (_u *SubscriptionUpdate) SetNillableNextPlan(v *string) *SubscriptionUpdate {
+	if v != nil {
+		_u.SetNextPlan(*v)
+	}
+	return _u
+}
+
+// SetNextInterval sets the "next_interval" field.
+func (_u *SubscriptionUpdate) SetNextInterval(v string) *SubscriptionUpdate {
+	_u.mutation.SetNextInterval(v)
+	return _u
+}
+
+// SetNillableNextInterval sets the "next_interval" field if the given value is not nil.
+func (_u *SubscriptionUpdate) SetNillableNextInterval(v *string) *SubscriptionUpdate {
+	if v != nil {
+		_u.SetNextInterval(*v)
+	}
+	return _u
+}
+
 // SetOperatorPlan sets the "operator_plan" field.
 func (_u *SubscriptionUpdate) SetOperatorPlan(v string) *SubscriptionUpdate {
 	_u.mutation.SetOperatorPlan(v)
@@ -359,6 +435,24 @@ func (_u *SubscriptionUpdate) sqlSave(ctx context.Context) (_node int, err error
 	}
 	if value, ok := _u.mutation.CancelAtPeriodEnd(); ok {
 		_spec.SetField(subscription.FieldCancelAtPeriodEnd, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.BillingInterval(); ok {
+		_spec.SetField(subscription.FieldBillingInterval, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.NextKind(); ok {
+		_spec.SetField(subscription.FieldNextKind, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.NextAt(); ok {
+		_spec.SetField(subscription.FieldNextAt, field.TypeTime, value)
+	}
+	if _u.mutation.NextAtCleared() {
+		_spec.ClearField(subscription.FieldNextAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.NextPlan(); ok {
+		_spec.SetField(subscription.FieldNextPlan, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.NextInterval(); ok {
+		_spec.SetField(subscription.FieldNextInterval, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.OperatorPlan(); ok {
 		_spec.SetField(subscription.FieldOperatorPlan, field.TypeString, value)
@@ -570,6 +664,82 @@ func (_u *SubscriptionUpdateOne) SetCancelAtPeriodEnd(v bool) *SubscriptionUpdat
 func (_u *SubscriptionUpdateOne) SetNillableCancelAtPeriodEnd(v *bool) *SubscriptionUpdateOne {
 	if v != nil {
 		_u.SetCancelAtPeriodEnd(*v)
+	}
+	return _u
+}
+
+// SetBillingInterval sets the "billing_interval" field.
+func (_u *SubscriptionUpdateOne) SetBillingInterval(v string) *SubscriptionUpdateOne {
+	_u.mutation.SetBillingInterval(v)
+	return _u
+}
+
+// SetNillableBillingInterval sets the "billing_interval" field if the given value is not nil.
+func (_u *SubscriptionUpdateOne) SetNillableBillingInterval(v *string) *SubscriptionUpdateOne {
+	if v != nil {
+		_u.SetBillingInterval(*v)
+	}
+	return _u
+}
+
+// SetNextKind sets the "next_kind" field.
+func (_u *SubscriptionUpdateOne) SetNextKind(v string) *SubscriptionUpdateOne {
+	_u.mutation.SetNextKind(v)
+	return _u
+}
+
+// SetNillableNextKind sets the "next_kind" field if the given value is not nil.
+func (_u *SubscriptionUpdateOne) SetNillableNextKind(v *string) *SubscriptionUpdateOne {
+	if v != nil {
+		_u.SetNextKind(*v)
+	}
+	return _u
+}
+
+// SetNextAt sets the "next_at" field.
+func (_u *SubscriptionUpdateOne) SetNextAt(v time.Time) *SubscriptionUpdateOne {
+	_u.mutation.SetNextAt(v)
+	return _u
+}
+
+// SetNillableNextAt sets the "next_at" field if the given value is not nil.
+func (_u *SubscriptionUpdateOne) SetNillableNextAt(v *time.Time) *SubscriptionUpdateOne {
+	if v != nil {
+		_u.SetNextAt(*v)
+	}
+	return _u
+}
+
+// ClearNextAt clears the value of the "next_at" field.
+func (_u *SubscriptionUpdateOne) ClearNextAt() *SubscriptionUpdateOne {
+	_u.mutation.ClearNextAt()
+	return _u
+}
+
+// SetNextPlan sets the "next_plan" field.
+func (_u *SubscriptionUpdateOne) SetNextPlan(v string) *SubscriptionUpdateOne {
+	_u.mutation.SetNextPlan(v)
+	return _u
+}
+
+// SetNillableNextPlan sets the "next_plan" field if the given value is not nil.
+func (_u *SubscriptionUpdateOne) SetNillableNextPlan(v *string) *SubscriptionUpdateOne {
+	if v != nil {
+		_u.SetNextPlan(*v)
+	}
+	return _u
+}
+
+// SetNextInterval sets the "next_interval" field.
+func (_u *SubscriptionUpdateOne) SetNextInterval(v string) *SubscriptionUpdateOne {
+	_u.mutation.SetNextInterval(v)
+	return _u
+}
+
+// SetNillableNextInterval sets the "next_interval" field if the given value is not nil.
+func (_u *SubscriptionUpdateOne) SetNillableNextInterval(v *string) *SubscriptionUpdateOne {
+	if v != nil {
+		_u.SetNextInterval(*v)
 	}
 	return _u
 }
@@ -789,6 +959,24 @@ func (_u *SubscriptionUpdateOne) sqlSave(ctx context.Context) (_node *Subscripti
 	}
 	if value, ok := _u.mutation.CancelAtPeriodEnd(); ok {
 		_spec.SetField(subscription.FieldCancelAtPeriodEnd, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.BillingInterval(); ok {
+		_spec.SetField(subscription.FieldBillingInterval, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.NextKind(); ok {
+		_spec.SetField(subscription.FieldNextKind, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.NextAt(); ok {
+		_spec.SetField(subscription.FieldNextAt, field.TypeTime, value)
+	}
+	if _u.mutation.NextAtCleared() {
+		_spec.ClearField(subscription.FieldNextAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.NextPlan(); ok {
+		_spec.SetField(subscription.FieldNextPlan, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.NextInterval(); ok {
+		_spec.SetField(subscription.FieldNextInterval, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.OperatorPlan(); ok {
 		_spec.SetField(subscription.FieldOperatorPlan, field.TypeString, value)

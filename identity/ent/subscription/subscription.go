@@ -34,6 +34,16 @@ const (
 	FieldStripeCustomerID = "stripe_customer_id"
 	// FieldCancelAtPeriodEnd holds the string denoting the cancel_at_period_end field in the database.
 	FieldCancelAtPeriodEnd = "cancel_at_period_end"
+	// FieldBillingInterval holds the string denoting the billing_interval field in the database.
+	FieldBillingInterval = "billing_interval"
+	// FieldNextKind holds the string denoting the next_kind field in the database.
+	FieldNextKind = "next_kind"
+	// FieldNextAt holds the string denoting the next_at field in the database.
+	FieldNextAt = "next_at"
+	// FieldNextPlan holds the string denoting the next_plan field in the database.
+	FieldNextPlan = "next_plan"
+	// FieldNextInterval holds the string denoting the next_interval field in the database.
+	FieldNextInterval = "next_interval"
 	// FieldOperatorPlan holds the string denoting the operator_plan field in the database.
 	FieldOperatorPlan = "operator_plan"
 	// FieldOperatorNote holds the string denoting the operator_note field in the database.
@@ -69,6 +79,11 @@ var Columns = []string{
 	FieldStripeSubscriptionID,
 	FieldStripeCustomerID,
 	FieldCancelAtPeriodEnd,
+	FieldBillingInterval,
+	FieldNextKind,
+	FieldNextAt,
+	FieldNextPlan,
+	FieldNextInterval,
 	FieldOperatorPlan,
 	FieldOperatorNote,
 	FieldOperatorSetAt,
@@ -95,6 +110,14 @@ var (
 	DefaultCurrentPeriodStart func() time.Time
 	// DefaultCancelAtPeriodEnd holds the default value on creation for the "cancel_at_period_end" field.
 	DefaultCancelAtPeriodEnd bool
+	// DefaultBillingInterval holds the default value on creation for the "billing_interval" field.
+	DefaultBillingInterval string
+	// DefaultNextKind holds the default value on creation for the "next_kind" field.
+	DefaultNextKind string
+	// DefaultNextPlan holds the default value on creation for the "next_plan" field.
+	DefaultNextPlan string
+	// DefaultNextInterval holds the default value on creation for the "next_interval" field.
+	DefaultNextInterval string
 	// DefaultOperatorNote holds the default value on creation for the "operator_note" field.
 	DefaultOperatorNote string
 	// OperatorNoteValidator is a validator for the "operator_note" field. It is called by the builders before save.
@@ -189,6 +212,31 @@ func ByStripeCustomerID(opts ...sql.OrderTermOption) OrderOption {
 // ByCancelAtPeriodEnd orders the results by the cancel_at_period_end field.
 func ByCancelAtPeriodEnd(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCancelAtPeriodEnd, opts...).ToFunc()
+}
+
+// ByBillingInterval orders the results by the billing_interval field.
+func ByBillingInterval(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldBillingInterval, opts...).ToFunc()
+}
+
+// ByNextKind orders the results by the next_kind field.
+func ByNextKind(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNextKind, opts...).ToFunc()
+}
+
+// ByNextAt orders the results by the next_at field.
+func ByNextAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNextAt, opts...).ToFunc()
+}
+
+// ByNextPlan orders the results by the next_plan field.
+func ByNextPlan(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNextPlan, opts...).ToFunc()
+}
+
+// ByNextInterval orders the results by the next_interval field.
+func ByNextInterval(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNextInterval, opts...).ToFunc()
 }
 
 // ByOperatorPlan orders the results by the operator_plan field.

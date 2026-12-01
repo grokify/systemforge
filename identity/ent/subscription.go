@@ -37,6 +37,16 @@ type Subscription struct {
 	StripeCustomerID *string `json:"stripe_customer_id,omitempty"`
 	// CancelAtPeriodEnd holds the value of the "cancel_at_period_end" field.
 	CancelAtPeriodEnd bool `json:"cancel_at_period_end,omitempty"`
+	// How the subscription is billed (month or year), empty when not known
+	BillingInterval string `json:"billing_interval,omitempty"`
+	// What is set to happen to the subscription (ends or changes), empty for nothing
+	NextKind string `json:"next_kind,omitempty"`
+	// When it is set to happen
+	NextAt *time.Time `json:"next_at,omitempty"`
+	// The plan the organization will be on then, empty when not known
+	NextPlan string `json:"next_plan,omitempty"`
+	// How that plan will be billed, empty when not known or not billed
+	NextInterval string `json:"next_interval,omitempty"`
 	// Plan set by the operator; overrides plan_tier while set
 	OperatorPlan *string `json:"operator_plan,omitempty"`
 	// Why the operator set the plan
@@ -82,9 +92,9 @@ func (*Subscription) scanValues(columns []string) ([]any, error) {
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		case subscription.FieldCancelAtPeriodEnd:
 			values[i] = new(sql.NullBool)
-		case subscription.FieldPlanTier, subscription.FieldStatus, subscription.FieldStripeSubscriptionID, subscription.FieldStripeCustomerID, subscription.FieldOperatorPlan, subscription.FieldOperatorNote:
+		case subscription.FieldPlanTier, subscription.FieldStatus, subscription.FieldStripeSubscriptionID, subscription.FieldStripeCustomerID, subscription.FieldBillingInterval, subscription.FieldNextKind, subscription.FieldNextPlan, subscription.FieldNextInterval, subscription.FieldOperatorPlan, subscription.FieldOperatorNote:
 			values[i] = new(sql.NullString)
-		case subscription.FieldCurrentPeriodStart, subscription.FieldCurrentPeriodEnd, subscription.FieldOperatorSetAt, subscription.FieldCreatedAt, subscription.FieldUpdatedAt:
+		case subscription.FieldCurrentPeriodStart, subscription.FieldCurrentPeriodEnd, subscription.FieldNextAt, subscription.FieldOperatorSetAt, subscription.FieldCreatedAt, subscription.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
 		case subscription.FieldID, subscription.FieldOrganizationID:
 			values[i] = new(uuid.UUID)
@@ -165,6 +175,37 @@ func (_m *Subscription) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field cancel_at_period_end", values[i])
 			} else if value.Valid {
 				_m.CancelAtPeriodEnd = value.Bool
+			}
+		case subscription.FieldBillingInterval:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field billing_interval", values[i])
+			} else if value.Valid {
+				_m.BillingInterval = value.String
+			}
+		case subscription.FieldNextKind:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field next_kind", values[i])
+			} else if value.Valid {
+				_m.NextKind = value.String
+			}
+		case subscription.FieldNextAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field next_at", values[i])
+			} else if value.Valid {
+				_m.NextAt = new(time.Time)
+				*_m.NextAt = value.Time
+			}
+		case subscription.FieldNextPlan:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field next_plan", values[i])
+			} else if value.Valid {
+				_m.NextPlan = value.String
+			}
+		case subscription.FieldNextInterval:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field next_interval", values[i])
+			} else if value.Valid {
+				_m.NextInterval = value.String
 			}
 		case subscription.FieldOperatorPlan:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -271,6 +312,23 @@ func (_m *Subscription) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("cancel_at_period_end=")
 	builder.WriteString(fmt.Sprintf("%v", _m.CancelAtPeriodEnd))
+	builder.WriteString(", ")
+	builder.WriteString("billing_interval=")
+	builder.WriteString(_m.BillingInterval)
+	builder.WriteString(", ")
+	builder.WriteString("next_kind=")
+	builder.WriteString(_m.NextKind)
+	builder.WriteString(", ")
+	if v := _m.NextAt; v != nil {
+		builder.WriteString("next_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	builder.WriteString("next_plan=")
+	builder.WriteString(_m.NextPlan)
+	builder.WriteString(", ")
+	builder.WriteString("next_interval=")
+	builder.WriteString(_m.NextInterval)
 	builder.WriteString(", ")
 	if v := _m.OperatorPlan; v != nil {
 		builder.WriteString("operator_plan=")
