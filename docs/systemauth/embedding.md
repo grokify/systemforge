@@ -132,7 +132,7 @@ into the host's own readiness endpoint.
 
 ## Database
 
-The package links the PostgreSQL (`pgx`) and SQLite (`go-sqlite3`, cgo)
+The package links the PostgreSQL (`pgx`) and SQLite (`modernc.org/sqlite`, pure Go)
 drivers. SystemAuth's tables can share a PostgreSQL database with the host's
 applications only if their schemas do not collide; a separate database (or
 `Options.DB` on a dedicated database) is simpler to operate and to back up.
