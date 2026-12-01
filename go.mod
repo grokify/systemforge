@@ -1,6 +1,6 @@
 module github.com/plexusone/systemforge
 
-go 1.27.0
+go 1.26.10
 
 // The same code as v0.40.1. Use v0.42.0.
 retract v0.41.0
