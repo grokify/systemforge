@@ -89,12 +89,15 @@ changing the file:
 billing:
   stripe_secret_key: ${STRIPE_SECRET_KEY}
   stripe_webhook_secrets: ["${STRIPE_WEBHOOK_SECRET}"]
+  tax_code: txcd_10103000
 ```
 
 | Key | Meaning |
 |---|---|
 | `stripe_secret_key` | A Stripe secret key, or a restricted key with write access to products, prices, customers, Checkout sessions and the customer portal. Its mode, test or live, is the deployment's. Empty means free mode |
 | `stripe_webhook_secrets` | Signing secrets of the webhook endpoint. Several are accepted while one is rotated; empty entries, such as an unset variable, are ignored. At least one is required with a key |
+| `seller` | Who sells to the buyer: `stripe` (the default), through Stripe Managed Payments, or `self`, in the account's own name. See [Who sells](#who-sells) |
+| `tax_code` | The Stripe tax code of the plans. Required with a key and the `stripe` seller; with `self` it is optional |
 
 Quote a reference inside a YAML list: `[${VAR}]` is not valid YAML.
 
@@ -110,6 +113,7 @@ Then, once per Stripe account and mode:
 2. **Create the products and prices** from the spec with `billing sync`
    (see [The host's billing command](#the-hosts-billing-command)). Prices are
    found by lookup key, so running it again changes only what differs.
+   This also sets `tax_code` on each product.
 3. **Turn on the customer portal** in the Stripe Dashboard, allowing plan
    changes between the synced prices, cancellation and payment method
    updates.
@@ -117,6 +121,31 @@ Then, once per Stripe account and mode:
 On PostgreSQL, billing holds its locks in the database, so several
 instances can serve the webhook. On another database the locks are in
 memory, which suits one instance only.
+
+### Who sells
+
+By default Stripe sells the plans, through
+[Managed Payments](https://docs.stripe.com/payments/managed-payments): as Link,
+it is the merchant of record. With `seller: self` the Stripe account's owner is.
+
+| | `stripe` (default) | `self` |
+|---|---|---|
+| Sales tax, VAT, GST | Stripe collects and remits | Yours |
+| Fraud and disputes | Stripe handles; the dispute fee is yours | Yours |
+| Fee | Processing, and Managed Payments' fee | Processing |
+| The buyer sees | Sold through Link | Your name |
+| Marketplace listings | No | Yes |
+
+- **The account needs Managed Payments activated,** after Stripe's review.
+  Without it Stripe refuses checkout: nothing falls back to `self`, since that
+  would change who owes the tax.
+- **`tax_code` is a tax classification, so it is yours to choose** from those
+  Stripe marks as eligible.
+- **Tax is added to the price** by default. Say so where prices are shown.
+- **Stripe may refund a buyer.** A refund does not cancel the subscription. Keep
+  the account's support address answered, since Stripe asks there first.
+- **A subscription stays with the seller it was bought from** when `seller`
+  changes.
 
 ### Locally, in test mode
 
