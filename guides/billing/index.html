@@ -929,6 +929,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#who-sells" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Who sells
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#locally-in-test-mode" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5074,6 +5085,8 @@
       
         
       
+        
+      
     
     
     
@@ -5145,6 +5158,34 @@
     
   
     Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../releases/v0.44.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v0.44.0
   
 
     
@@ -6818,6 +6859,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#who-sells" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Who sells
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#locally-in-test-mode" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6984,6 +7036,7 @@ changing the file:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">billing</span><span class="p">:</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">stripe_secret_key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${STRIPE_SECRET_KEY}</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">stripe_webhook_secrets</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;${STRIPE_WEBHOOK_SECRET}&quot;</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nt">tax_code</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">txcd_10103000</span>
 </code></pre></div>
 <table>
 <thead>
@@ -7001,6 +7054,14 @@ changing the file:</p>
 <td><code>stripe_webhook_secrets</code></td>
 <td>Signing secrets of the webhook endpoint. Several are accepted while one is rotated; empty entries, such as an unset variable, are ignored. At least one is required with a key</td>
 </tr>
+<tr>
+<td><code>seller</code></td>
+<td>Who sells to the buyer: <code>stripe</code> (the default), through Stripe Managed Payments, or <code>self</code>, in the account's own name. See <a href="#who-sells">Who sells</a></td>
+</tr>
+<tr>
+<td><code>tax_code</code></td>
+<td>The Stripe tax code of the plans. Required with a key and the <code>stripe</code> seller; with <code>self</code> it is optional</td>
+</tr>
 </tbody>
 </table>
 <p>Quote a reference inside a YAML list: <code>[${VAR}]</code> is not valid YAML.</p>
@@ -7015,7 +7076,8 @@ changing the file:</p>
    <code>invoice.payment_failed</code>.</li>
 <li><strong>Create the products and prices</strong> from the spec with <code>billing sync</code>
    (see <a href="#the-hosts-billing-command">The host's billing command</a>). Prices are
-   found by lookup key, so running it again changes only what differs.</li>
+   found by lookup key, so running it again changes only what differs.
+   This also sets <code>tax_code</code> on each product.</li>
 <li><strong>Turn on the customer portal</strong> in the Stripe Dashboard, allowing plan
    changes between the synced prices, cancellation and payment method
    updates.</li>
@@ -7023,6 +7085,58 @@ changing the file:</p>
 <p>On PostgreSQL, billing holds its locks in the database, so several
 instances can serve the webhook. On another database the locks are in
 memory, which suits one instance only.</p>
+<h3 id="who-sells">Who sells<a class="headerlink" href="#who-sells" title="Permanent link">&para;</a></h3>
+<p>By default Stripe sells the plans, through
+<a href="https://docs.stripe.com/payments/managed-payments">Managed Payments</a>: as Link,
+it is the merchant of record. With <code>seller: self</code> the Stripe account's owner is.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>stripe</code> (default)</th>
+<th><code>self</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sales tax, VAT, GST</td>
+<td>Stripe collects and remits</td>
+<td>Yours</td>
+</tr>
+<tr>
+<td>Fraud and disputes</td>
+<td>Stripe handles; the dispute fee is yours</td>
+<td>Yours</td>
+</tr>
+<tr>
+<td>Fee</td>
+<td>Processing, and Managed Payments' fee</td>
+<td>Processing</td>
+</tr>
+<tr>
+<td>The buyer sees</td>
+<td>Sold through Link</td>
+<td>Your name</td>
+</tr>
+<tr>
+<td>Marketplace listings</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>The account needs Managed Payments activated,</strong> after Stripe's review.
+  Without it Stripe refuses checkout: nothing falls back to <code>self</code>, since that
+  would change who owes the tax.</li>
+<li><strong><code>tax_code</code> is a tax classification, so it is yours to choose</strong> from those
+  Stripe marks as eligible.</li>
+<li><strong>Tax is added to the price</strong> by default. Say so where prices are shown.</li>
+<li><strong>Stripe may refund a buyer.</strong> A refund does not cancel the subscription. Keep
+  the account's support address answered, since Stripe asks there first.</li>
+<li><strong>A subscription stays with the seller it was bought from</strong> when <code>seller</code>
+  changes.</li>
+</ul>
 <h3 id="locally-in-test-mode">Locally, in test mode<a class="headerlink" href="#locally-in-test-mode" title="Permanent link">&para;</a></h3>
 <p>With a test key, checkout accepts return addresses on loopback hosts over
 http, including names under <code>localhost</code> such as <code>auth.localhost</code>

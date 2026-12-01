@@ -4913,6 +4913,8 @@
       
         
       
+        
+      
     
     
     
@@ -4982,6 +4984,34 @@
     
   
     Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="v0.44.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v0.44.0
   
 
     
@@ -6625,7 +6655,10 @@
 <p>Release notes, one file per version, newest first. The
 <a href="changelog/">changelog</a> is generated from <code>CHANGELOG.json</code> and lists every
 change with its commit.</p>
-<p>The latest release, <a href="v0.43.0/">v0.43.0</a>, uses a pure Go SQLite driver, so
+<p>The latest release, <a href="v0.44.0/">v0.44.0</a>, sells plans through Stripe Managed
+Payments by default, so a deployment that takes payments sets
+<code>billing.tax_code</code>, or <code>billing.seller: self</code>. It needs no migration.</p>
+<p>Before it, <a href="v0.43.0/">v0.43.0</a> used a pure Go SQLite driver, so
 nothing in SystemForge needs cgo. PostgreSQL deployments are unaffected.</p>
 <p>Before it, <a href="v0.42.0/">v0.42.0</a> added server-side product analytics
 for applications. Nothing is sent unless an application sets it up. v0.41.0 is the same code as v0.40.1 and is retracted.</p>
