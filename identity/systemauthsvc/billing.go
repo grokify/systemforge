@@ -79,6 +79,7 @@ func (s *Service) openBilling(c *Config, opts Options) error {
 	client, reader, err := billing.NewStripe(opts.Pricing, billing.StripeConfig{
 		SecretKey: c.Billing.StripeSecretKey, WebhookSecrets: c.Billing.WebhookSecrets(),
 		AllowedURLHosts: hosts, Locker: locker,
+		Seller: payforgestripe.Seller(c.Billing.Seller), TaxCode: c.Billing.TaxCode,
 	})
 	if err != nil {
 		return fmt.Errorf("systemauthsvc: billing: %w", err)
@@ -191,7 +192,7 @@ func (s *Service) OrganizationPlan(ctx context.Context, org uuid.UUID) (pricings
 
 // SyncPrices creates or updates the payment provider's products and prices
 // from the pricing spec, or with dryRun reports what it would change. It
-// reads only the configuration's Stripe key, so it runs without starting
+// reads only the configuration's billing section, so it runs without starting
 // the service, and fails with ErrBillingNotConfigured when there is none.
 func SyncPrices(ctx context.Context, cfg *Config, spec *pricingspec.Spec, dryRun bool) (payforgestripe.SyncReport, error) {
 	if cfg == nil || !cfg.Billing.Configured() {
@@ -200,7 +201,10 @@ func SyncPrices(ctx context.Context, cfg *Config, spec *pricingspec.Spec, dryRun
 	if spec == nil {
 		return payforgestripe.SyncReport{}, errors.New("systemauthsvc: syncing prices needs a pricing spec")
 	}
-	client, err := payforgestripe.New(spec, payforgestripe.Config{SecretKey: cfg.Billing.StripeSecretKey})
+	client, err := payforgestripe.New(spec, payforgestripe.Config{
+		SecretKey: cfg.Billing.StripeSecretKey,
+		Seller:    payforgestripe.Seller(cfg.Billing.Seller), TaxCode: cfg.Billing.TaxCode,
+	})
 	if err != nil {
 		return payforgestripe.SyncReport{}, fmt.Errorf("systemauthsvc: billing: %w", err)
 	}

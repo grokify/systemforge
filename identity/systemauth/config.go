@@ -287,7 +287,26 @@ type BillingConfig struct {
 	// endpoints that post to /billing/webhook. A secret each:
 	// ${STRIPE_WEBHOOK_SECRET}.
 	StripeWebhookSecrets []string `json:"stripe_webhook_secrets,omitempty" yaml:"stripe_webhook_secrets,omitempty" jsonschema:"description=Signing secrets of the Stripe webhook endpoints (supports secret references)"`
+
+	// Seller is who sells to the buyer: BillingSellerStripe, the default,
+	// through Stripe Managed Payments, or BillingSellerSelf, in the Stripe
+	// account's own name. Changing it affects new purchases only.
+	Seller string `json:"seller,omitempty" yaml:"seller,omitempty" jsonschema:"enum=stripe,enum=self,description=Who sells to the buyer: stripe (the default) through Stripe Managed Payments or self in the account's own name"`
+
+	// TaxCode is the Stripe tax code of the plans, such as txcd_10103000,
+	// which billing sync sets on each product. Required with the stripe
+	// seller and a secret key.
+	TaxCode string `json:"tax_code,omitempty" yaml:"tax_code,omitempty" jsonschema:"pattern=^txcd_[0-9]{8}$,description=Stripe tax code of the plans; required with the stripe seller"`
 }
+
+// Who sells to the buyer (BillingConfig.Seller).
+const (
+	// BillingSellerStripe sells through Stripe Managed Payments: Stripe, as
+	// Link, is the merchant of record and handles tax, fraud and disputes.
+	BillingSellerStripe = "stripe"
+	// BillingSellerSelf sells in the Stripe account's own name.
+	BillingSellerSelf = "self"
+)
 
 // ErrInvalidBillingConfig is returned for billing that cannot work.
 var ErrInvalidBillingConfig = errors.New("systemauth: invalid billing configuration")
@@ -302,6 +321,10 @@ func (b *BillingConfig) validate(c *Config) error {
 		return fmt.Errorf("%w: billing is managed in the console, which is not configured", ErrInvalidBillingConfig)
 	case b.StripeSecretKey != "" && len(b.WebhookSecrets()) == 0:
 		return fmt.Errorf("%w: stripe_webhook_secrets is required with a secret key", ErrInvalidBillingConfig)
+	case b.Seller != "" && b.Seller != BillingSellerStripe && b.Seller != BillingSellerSelf:
+		return fmt.Errorf("%w: seller must be %s or %s, got %q", ErrInvalidBillingConfig, BillingSellerStripe, BillingSellerSelf, b.Seller)
+	case b.StripeSecretKey != "" && b.Seller != BillingSellerSelf && b.TaxCode == "":
+		return fmt.Errorf("%w: tax_code is required to sell through Stripe Managed Payments; set it, or seller: %s", ErrInvalidBillingConfig, BillingSellerSelf)
 	}
 	return nil
 }

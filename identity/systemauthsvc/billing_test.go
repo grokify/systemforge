@@ -82,6 +82,7 @@ func TestBillingFreeMode(t *testing.T) {
 func TestBillingWithStripe(t *testing.T) {
 	s := billingService(t, &systemauth.BillingConfig{
 		StripeSecretKey: "sk_test_example", StripeWebhookSecrets: []string{"whsec_example"},
+		TaxCode: "txcd_10103000",
 	})
 	rec := serve(s, http.MethodPost, systemauthsvc.BillingWebhookPath)
 	if rec.Code != http.StatusBadRequest {

@@ -24,6 +24,12 @@ type StripeConfig struct {
 	// Locker is held per organization around a plan checkout. Required;
 	// give the lifecycle and CheckoutConfig the same Locker.
 	Locker payforge.Locker
+	// Seller is who sells to the buyer. The default, SellerStripe, is Stripe
+	// Managed Payments; a spec with a marketplace needs SellerSelf.
+	Seller payforgestripe.Seller
+	// TaxCode is the Stripe tax code of the plans and products. Required with
+	// SellerStripe.
+	TaxCode string
 }
 
 // NewStripe checks the configuration as payforge.CheckStartup does, and
@@ -46,6 +52,7 @@ func NewStripe(spec *pricingspec.Spec, cfg StripeConfig) (*payforgestripe.Client
 	}
 	client, err := payforgestripe.New(spec, payforgestripe.Config{
 		SecretKey: cfg.SecretKey, AllowedURLHosts: cfg.AllowedURLHosts, Locker: cfg.Locker,
+		Seller: cfg.Seller, TaxCode: cfg.TaxCode,
 	})
 	if err != nil {
 		return nil, payforgestripe.Webhook{}, fmt.Errorf("billing: stripe client: %w", err)

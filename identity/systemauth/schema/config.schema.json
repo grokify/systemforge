@@ -721,6 +721,19 @@
           },
           "type": "array",
           "description": "Signing secrets of the Stripe webhook endpoints (supports secret references)"
+        },
+        "seller": {
+          "type": "string",
+          "enum": [
+            "stripe",
+            "self"
+          ],
+          "description": "Who sells to the buyer: stripe (the default) through Stripe Managed Payments or self in the account's own name"
+        },
+        "tax_code": {
+          "type": "string",
+          "pattern": "^txcd_[0-9]{8}$",
+          "description": "Stripe tax code of the plans; required with the stripe seller"
         }
       },
       "additionalProperties": false,

@@ -45,7 +45,10 @@
 //	    billing.WithAuthzSyncer(marketplace.NewSpiceDBSyncer(spice)))
 //	client, reader, err := billing.NewStripe(spec, billing.StripeConfig{
 //	    SecretKey: key, WebhookSecrets: secrets,
-//	    AllowedURLHosts: []string{"app.example.com"}, Locker: locker})
+//	    AllowedURLHosts: []string{"app.example.com"}, Locker: locker,
+//	    // A marketplace needs SellerSelf; plans alone can use the default,
+//	    // Stripe Managed Payments, with a TaxCode.
+//	    Seller: payforgestripe.SellerSelf})
 //	life := &payforge.Lifecycle{Spec: spec, Store: store, Sink: sink,
 //	    Sales: sink, Sellers: sink, Disputes: sink,
 //	    Provider: client, Accounts: client, Locker: locker}
