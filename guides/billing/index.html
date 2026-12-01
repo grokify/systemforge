@@ -964,6 +964,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The console&#39;s billing section">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-is-set-to-happen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is set to happen
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -5087,6 +5104,8 @@
       
         
       
+        
+      
     
     
     
@@ -5158,6 +5177,34 @@
     
   
     Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../releases/v0.45.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v0.45.0
   
 
     
@@ -6894,6 +6941,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The console&#39;s billing section">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-is-set-to-happen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is set to happen
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -7048,7 +7112,7 @@ changing the file:</p>
 <tbody>
 <tr>
 <td><code>stripe_secret_key</code></td>
-<td>A Stripe secret key, or a restricted key with write access to products, prices, customers, Checkout sessions and the customer portal. Its mode, test or live, is the deployment's. Empty means free mode</td>
+<td>A Stripe secret key, or a restricted key with write access to products, prices, customers, Checkout sessions and the customer portal, and read access to subscriptions and subscription schedules. Read access to webhook endpoints lets <code>billing check</code> look at the endpoint. Its mode, test or live, is the deployment's. Empty means free mode</td>
 </tr>
 <tr>
 <td><code>stripe_webhook_secrets</code></td>
@@ -7062,6 +7126,18 @@ changing the file:</p>
 <td><code>tax_code</code></td>
 <td>The Stripe tax code of the plans. Required with a key and the <code>stripe</code> seller; with <code>self</code> it is optional</td>
 </tr>
+<tr>
+<td><code>portal.headline</code>, <code>portal.privacy_url</code>, <code>portal.terms_url</code></td>
+<td>What the customer portal says. The addresses are https</td>
+</tr>
+<tr>
+<td><code>portal.dashboard</code></td>
+<td><code>true</code> leaves the portal to the settings in the Stripe dashboard</td>
+</tr>
+<tr>
+<td><code>app.name</code>, <code>app.url</code></td>
+<td>The application the console's billing page links back to. The address is https, or http on a loopback host</td>
+</tr>
 </tbody>
 </table>
 <p>Quote a reference inside a YAML list: <code>[${VAR}]</code> is not valid YAML.</p>
@@ -7072,15 +7148,20 @@ changing the file:</p>
    <code>checkout.session.async_payment_succeeded</code>,
    <code>checkout.session.async_payment_failed</code>,
    <code>customer.subscription.created</code>, <code>customer.subscription.updated</code>,
-   <code>customer.subscription.deleted</code>, <code>invoice.paid</code> and
+   <code>customer.subscription.deleted</code>, <code>subscription_schedule.created</code>,
+   <code>subscription_schedule.updated</code>, <code>subscription_schedule.released</code>,
+   <code>subscription_schedule.canceled</code>, <code>subscription_schedule.completed</code>,
+   <code>subscription_schedule.aborted</code>, <code>invoice.paid</code> and
    <code>invoice.payment_failed</code>.</li>
-<li><strong>Create the products and prices</strong> from the spec with <code>billing sync</code>
+<li><strong>Create the products, prices and customer portal</strong> from the spec with <code>billing sync</code>
    (see <a href="#the-hosts-billing-command">The host's billing command</a>). Prices are
    found by lookup key, so running it again changes only what differs.
-   This also sets <code>tax_code</code> on each product.</li>
-<li><strong>Turn on the customer portal</strong> in the Stripe Dashboard, allowing plan
-   changes between the synced prices, cancellation and payment method
-   updates.</li>
+   This also sets <code>tax_code</code> on each product.
+   The portal is a configuration of the app's own: people switch between the
+   spec's plans, cancel at the end of the period, and change their card. An
+   upgrade is charged at once; a downgrade waits for the end of the period.
+   The name on it is the Stripe account's public business name.</li>
+<li><strong>Check it</strong> with <code>billing check</code>, which changes nothing.</li>
 </ol>
 <p>On PostgreSQL, billing holds its locks in the database, so several
 instances can serve the webhook. On another database the locks are in
@@ -7142,10 +7223,9 @@ it is the merchant of record. With <code>seller: self</code> the Stripe account'
 http, including names under <code>localhost</code> such as <code>auth.localhost</code>
 (RFC 6761). A live key refuses them. Forward Stripe's events with the
 Stripe CLI, logged in to the same account or sandbox as the key:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>stripe<span class="w"> </span>listen<span class="w"> </span>--forward-to<span class="w"> </span>http://auth.localhost:8080/billing/webhook<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--events<span class="w"> </span>checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,invoice.paid,invoice.payment_failed
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>myapp<span class="w"> </span>billing<span class="w"> </span>listen<span class="w">     </span><span class="c1"># prints the stripe listen command, with the address and events</span>
 </code></pre></div>
-<p>It prints the signing secret to use as <code>STRIPE_WEBHOOK_SECRET</code>. Pay with the
+<p><code>stripe listen</code> prints the signing secret to use as <code>STRIPE_WEBHOOK_SECRET</code>. Pay with the
 test card <code>4242 4242 4242 4242</code>.</p>
 <h2 id="the-consoles-billing-section">The console's billing section<a class="headerlink" href="#the-consoles-billing-section" title="Permanent link">&para;</a></h2>
 <p>The console serves billing under
@@ -7163,7 +7243,7 @@ session:</p>
 <tr>
 <td><code>GET …/billing</code></td>
 <td>Any member</td>
-<td>The organization's plan, its subscription, the spec's pricing view, <code>mode</code> (<code>test</code> or <code>live</code>), <code>configured</code>, <code>canManage</code> and <code>setByOperator</code></td>
+<td>The organization's plan, its subscription, the spec's pricing view, <code>mode</code> (<code>test</code> or <code>live</code>), <code>configured</code>, <code>canManage</code> and <code>setByOperator</code>, <code>taxAdded</code> when tax is added to the prices, and <code>app</code>, the application to return to</td>
 </tr>
 <tr>
 <td><code>POST …/billing/checkout</code></td>
@@ -7188,10 +7268,47 @@ session:</p>
   <code>?checkout=canceled</code> after checkout. The addresses are fixed on the
   server; nothing in the request changes them.</li>
 </ul>
-<p>This release serves the billing API only. The billing page of
-<code>@plexusone/console</code> comes in a later systemforge-web release, which will
-enable it with <code>createConsoleApp({ billing: true })</code>; until then a host
-builds its own page on the API.</p>
+<p><code>@plexusone/console</code> has the billing page, enabled with
+<code>createConsoleApp({ billing: true })</code>.</p>
+<h3 id="what-is-set-to-happen">What is set to happen<a class="headerlink" href="#what-is-set-to-happen" title="Permanent link">&para;</a></h3>
+<p><code>subscription.next</code> says what is set to happen to the subscription, so a page does
+not say that it renews when it does not:</p>
+<table>
+<thead>
+<tr>
+<th><code>next</code></th>
+<th>Say</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>None</td>
+<td>It renews on <code>currentPeriodEnd</code></td>
+</tr>
+<tr>
+<td><code>kind: ends</code></td>
+<td>It ends at <code>at</code>, and the organization will be on <code>plan</code></td>
+</tr>
+<tr>
+<td><code>kind: changes</code> with a <code>plan</code></td>
+<td>It changes at <code>at</code> to <code>plan</code>, billed by <code>interval</code></td>
+</tr>
+<tr>
+<td><code>kind: changes</code> without one</td>
+<td>It changes at <code>at</code>, and not to what</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Show <code>at</code>,</strong> which can differ from <code>currentPeriodEnd</code>. It can be missing.</li>
+<li><strong>It is information.</strong> The plan an organization is on does not depend on it, so
+  start nothing from it, such as a deletion period.</li>
+<li><code>cancelAtPeriodEnd</code> is true when it ends, for a page that does not know <code>next</code>.</li>
+<li>It is read from the payment provider at each of the subscription's events, so a
+  subscription canceled before this was recorded shows it from its next event.</li>
+<li>Canceling drops a downgrade that was waiting, and undoing the cancellation does
+  not bring it back.</li>
+</ul>
 <h2 id="which-plan-an-organization-is-on">Which plan an organization is on<a class="headerlink" href="#which-plan-an-organization-is-on" title="Permanent link">&para;</a></h2>
 <p><code>Service.OrganizationPlan(ctx, org)</code> returns the plan an application
 should enforce, looked up from the spec at the moment of the check:</p>
@@ -7228,18 +7345,24 @@ function that loads the host's SystemAuth configuration and pricing spec:</p>
 </code></pre></div>
 <p>It provides:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>myapp<span class="w"> </span>billing<span class="w"> </span>sync<span class="w"> </span>--dry-run<span class="w">                       </span><span class="c1"># what would change at Stripe</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>myapp<span class="w"> </span>billing<span class="w"> </span>sync<span class="w">                                 </span><span class="c1"># create or update products and prices</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>myapp<span class="w"> </span>billing<span class="w"> </span>plan<span class="w"> </span>list<span class="w">                            </span><span class="c1"># every organization with an operator&#39;s plan</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>myapp<span class="w"> </span>billing<span class="w"> </span>plan<span class="w"> </span>show<span class="w"> </span>&lt;organization&gt;
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>myapp<span class="w"> </span>billing<span class="w"> </span>plan<span class="w"> </span><span class="nb">set</span><span class="w"> </span>&lt;organization&gt;<span class="w"> </span>&lt;plan&gt;<span class="w"> </span>--note<span class="w"> </span><span class="s2">&quot;partner pilot&quot;</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>myapp<span class="w"> </span>billing<span class="w"> </span>plan<span class="w"> </span>clear<span class="w"> </span>&lt;organization&gt;
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>myapp<span class="w"> </span>billing<span class="w"> </span>sync<span class="w">                                 </span><span class="c1"># create or update products, prices and the portal</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>myapp<span class="w"> </span>billing<span class="w"> </span>check<span class="w">                                </span><span class="c1"># is the account set up? changes nothing</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>myapp<span class="w"> </span>billing<span class="w"> </span>listen<span class="w">                               </span><span class="c1"># the stripe listen command for local development</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>myapp<span class="w"> </span>billing<span class="w"> </span>plan<span class="w"> </span>list<span class="w">                            </span><span class="c1"># every organization with an operator&#39;s plan</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>myapp<span class="w"> </span>billing<span class="w"> </span>plan<span class="w"> </span>show<span class="w"> </span>&lt;organization&gt;
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>myapp<span class="w"> </span>billing<span class="w"> </span>plan<span class="w"> </span><span class="nb">set</span><span class="w"> </span>&lt;organization&gt;<span class="w"> </span>&lt;plan&gt;<span class="w"> </span>--note<span class="w"> </span><span class="s2">&quot;partner pilot&quot;</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>myapp<span class="w"> </span>billing<span class="w"> </span>plan<span class="w"> </span>clear<span class="w"> </span>&lt;organization&gt;
 </code></pre></div>
 <p>An organization is named by its slug, its ID, or its owner's email address.
-A note is at most 200 characters. <code>sync</code> reads only the Stripe key, so it
-runs without starting the service.</p>
+A note is at most 200 characters. <code>sync</code>, <code>check</code> and <code>listen</code> read only the
+configuration, so they run without starting the service.</p>
+<p><code>check</code> reports each item as <code>ok</code>, <code>wrong</code> or <code>unknown</code>, and fails only when one is
+<code>wrong</code>. <code>unknown</code> is what it cannot read, such as the webhook endpoint with a key
+that may not. Run it before turning payments on and after an upgrade.</p>
 <h2 id="upgrading-a-database">Upgrading a database<a class="headerlink" href="#upgrading-a-database" title="Permanent link">&para;</a></h2>
-<p>The tables and the operator's plan columns of <code>sf_subscriptions</code> are
-created by the Ent schema migration (<code>systemauth migrate</code>, or
+<p>The tables, and the columns of <code>sf_subscriptions</code> for the operator's plan and for
+what is next (<code>billing_interval</code>, <code>next_kind</code>, <code>next_at</code>, <code>next_plan</code>,
+<code>next_interval</code>), are created by the Ent schema migration (<code>systemauth migrate</code>, or
 <code>Schema.Create</code>). Every deployment runs it on upgrading, with or without
 billing, since every query of subscriptions reads those columns. No SQL
 migration is needed.</p>
