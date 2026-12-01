@@ -9,6 +9,65 @@
   ],
   "releases": [
     {
+      "version": "v0.45.0",
+      "date": "2026-12-01",
+      "highlights": [
+        {
+          "description": "Billing says when a subscription is set to end or change, keeps the customer portal, and checks that the payment provider's account is set up"
+        }
+      ],
+      "upgradeGuide": [
+        {
+          "description": "Run the schema migration: `sf_subscriptions` gains five columns"
+        },
+        {
+          "description": "A deployment that takes payments subscribes its webhook endpoint to `subscription_schedule.*`, gives a restricted key read access to subscription schedules, and runs `billing sync` and `billing check`"
+        }
+      ],
+      "added": [
+        {
+          "description": "`subscription.next` and `interval`, `taxAdded` and `app` in the billing API"
+        },
+        {
+          "description": "`billing check`, `billing listen`, `systemauthsvc.CheckBilling` and `BillingWebhookURL`"
+        },
+        {
+          "description": "`billing.portal` and `billing.app` in the configuration"
+        },
+        {
+          "description": "`billing_interval` and `next_*` on subscriptions, and `marketplace.Subscription`'s matching fields"
+        }
+      ],
+      "changed": [
+        {
+          "description": "`billing sync` keeps a customer portal configuration of the app's own, which portal sessions use"
+        }
+      ],
+      "fixed": [
+        {
+          "description": "A canceled subscription was shown as renewing, since no cancellation was recorded"
+        },
+        {
+          "description": "The guide's permissions for a restricted key left out read access to subscriptions"
+        }
+      ],
+      "dependencies": [
+        {
+          "description": "payforge v0.3.0 (from v0.2.0)"
+        }
+      ],
+      "documentation": [
+        {
+          "description": "What is set to happen, the portal, and checking an account"
+        }
+      ],
+      "tests": [
+        {
+          "description": "What is next in storage and in the billing API, the portal's and application's addresses, and the new commands"
+        }
+      ]
+    },
+    {
       "version": "v0.44.0",
       "date": "2026-11-30",
       "highlights": [

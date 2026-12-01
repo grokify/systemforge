@@ -4,11 +4,14 @@ Release notes, one file per version, newest first. The
 [changelog](changelog.md) is generated from `CHANGELOG.json` and lists every
 change with its commit.
 
-The latest release, [v0.44.0](v0.44.0.md), sells plans through Stripe Managed
-Payments by default, so a deployment that takes payments sets
-`billing.tax_code`, or `billing.seller: self`. It needs no migration.
+The latest release, [v0.45.0](v0.45.0.md), records what is set to happen to a
+subscription, keeps the customer portal, and checks the payment provider's account.
 
-Before it, [v0.43.0](v0.43.0.md) used a pure Go SQLite driver, so
+Before it, [v0.44.0](v0.44.0.md) sold plans through Stripe Managed
+Payments by default, so a deployment that takes payments sets
+`billing.tax_code`, or `billing.seller: self`. It needed no migration.
+
+[v0.43.0](v0.43.0.md) used a pure Go SQLite driver, so
 nothing in SystemForge needs cgo. PostgreSQL deployments are unaffected.
 
 Before it, [v0.42.0](v0.42.0.md) added server-side product analytics
