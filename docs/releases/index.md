@@ -4,9 +4,11 @@ Release notes, one file per version, newest first. The
 [changelog](changelog.md) is generated from `CHANGELOG.json` and lists every
 change with its commit.
 
-The latest release, [v0.42.0](v0.42.0.md), adds server-side product analytics
-for applications. Nothing is sent unless an application sets it up, and it
-needs no migration. v0.41.0 is the same code as v0.40.1 and is retracted.
+The latest release, [v0.43.0](v0.43.0.md), uses a pure Go SQLite driver, so
+nothing in SystemForge needs cgo. PostgreSQL deployments are unaffected.
+
+Before it, [v0.42.0](v0.42.0.md) added server-side product analytics
+for applications. Nothing is sent unless an application sets it up. v0.41.0 is the same code as v0.40.1 and is retracted.
 
 Before it, [v0.40.1](v0.40.1.md) kept a halt of sign-in mail in force when it
 could not be recorded, and corrected the guidance on choosing the budget.

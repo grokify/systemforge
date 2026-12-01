@@ -9,6 +9,28 @@
   ],
   "releases": [
     {
+      "version": "v0.43.0",
+      "date": "2026-11-30",
+      "highlights": [
+        { "description": "SQLite is modernc.org/sqlite, pure Go, instead of go-sqlite3: nothing needs cgo, and `driver: sqlite` works in a binary built without it. PostgreSQL is unaffected" }
+      ],
+      "upgradeGuide": [
+        { "description": "No migration. A host that opens SQLite itself through this module's driver uses the name `sqlite` instead of `sqlite3`. A SQLite DSN with an option that is not known is refused" }
+      ],
+      "changed": [
+        { "description": "A SQLite database's foreign keys are on unless its DSN turns them off; go-sqlite3's `_fk`, `_busy_timeout`, `_journal_mode`, `_synchronous` and `_txlock` options, and their long forms, still work" }
+      ],
+      "removed": [
+        { "description": "`github.com/mattn/go-sqlite3`" }
+      ],
+      "fixed": [
+        { "description": "`driver: sqlite` failed at startup in a binary built with `CGO_ENABLED=0`" }
+      ],
+      "tests": [
+        { "description": "Foreign keys on every connection, options, refused options and how times are stored; tests open SQLite through `internal/sqlitetest`" }
+      ]
+    },
+    {
       "version": "v0.42.0",
       "date": "2026-11-30",
       "highlights": [
