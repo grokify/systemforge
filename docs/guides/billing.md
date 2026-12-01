@@ -94,10 +94,13 @@ billing:
 
 | Key | Meaning |
 |---|---|
-| `stripe_secret_key` | A Stripe secret key, or a restricted key with write access to products, prices, customers, Checkout sessions and the customer portal. Its mode, test or live, is the deployment's. Empty means free mode |
+| `stripe_secret_key` | A Stripe secret key, or a restricted key with write access to products, prices, customers, Checkout sessions and the customer portal, and read access to subscriptions and subscription schedules. Read access to webhook endpoints lets `billing check` look at the endpoint. Its mode, test or live, is the deployment's. Empty means free mode |
 | `stripe_webhook_secrets` | Signing secrets of the webhook endpoint. Several are accepted while one is rotated; empty entries, such as an unset variable, are ignored. At least one is required with a key |
 | `seller` | Who sells to the buyer: `stripe` (the default), through Stripe Managed Payments, or `self`, in the account's own name. See [Who sells](#who-sells) |
 | `tax_code` | The Stripe tax code of the plans. Required with a key and the `stripe` seller; with `self` it is optional |
+| `portal.headline`, `portal.privacy_url`, `portal.terms_url` | What the customer portal says. The addresses are https |
+| `portal.dashboard` | `true` leaves the portal to the settings in the Stripe dashboard |
+| `app.name`, `app.url` | The application the console's billing page links back to. The address is https, or http on a loopback host |
 
 Quote a reference inside a YAML list: `[${VAR}]` is not valid YAML.
 
@@ -108,15 +111,20 @@ Then, once per Stripe account and mode:
    `checkout.session.async_payment_succeeded`,
    `checkout.session.async_payment_failed`,
    `customer.subscription.created`, `customer.subscription.updated`,
-   `customer.subscription.deleted`, `invoice.paid` and
+   `customer.subscription.deleted`, `subscription_schedule.created`,
+   `subscription_schedule.updated`, `subscription_schedule.released`,
+   `subscription_schedule.canceled`, `subscription_schedule.completed`,
+   `subscription_schedule.aborted`, `invoice.paid` and
    `invoice.payment_failed`.
-2. **Create the products and prices** from the spec with `billing sync`
+2. **Create the products, prices and customer portal** from the spec with `billing sync`
    (see [The host's billing command](#the-hosts-billing-command)). Prices are
    found by lookup key, so running it again changes only what differs.
    This also sets `tax_code` on each product.
-3. **Turn on the customer portal** in the Stripe Dashboard, allowing plan
-   changes between the synced prices, cancellation and payment method
-   updates.
+   The portal is a configuration of the app's own: people switch between the
+   spec's plans, cancel at the end of the period, and change their card. An
+   upgrade is charged at once; a downgrade waits for the end of the period.
+   The name on it is the Stripe account's public business name.
+3. **Check it** with `billing check`, which changes nothing.
 
 On PostgreSQL, billing holds its locks in the database, so several
 instances can serve the webhook. On another database the locks are in
@@ -155,11 +163,10 @@ http, including names under `localhost` such as `auth.localhost`
 Stripe CLI, logged in to the same account or sandbox as the key:
 
 ```bash
-stripe listen --forward-to http://auth.localhost:8080/billing/webhook \
-  --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,invoice.paid,invoice.payment_failed
+myapp billing listen     # prints the stripe listen command, with the address and events
 ```
 
-It prints the signing secret to use as `STRIPE_WEBHOOK_SECRET`. Pay with the
+`stripe listen` prints the signing secret to use as `STRIPE_WEBHOOK_SECRET`. Pay with the
 test card `4242 4242 4242 4242`.
 
 ## The console's billing section
@@ -170,7 +177,7 @@ session:
 
 | Call | Who | Does |
 |---|---|---|
-| `GET …/billing` | Any member | The organization's plan, its subscription, the spec's pricing view, `mode` (`test` or `live`), `configured`, `canManage` and `setByOperator` |
+| `GET …/billing` | Any member | The organization's plan, its subscription, the spec's pricing view, `mode` (`test` or `live`), `configured`, `canManage` and `setByOperator`, `taxAdded` when tax is added to the prices, and `app`, the application to return to |
 | `POST …/billing/checkout` | Owners and admins | Starts a checkout for `{"plan": "builder", "interval": "month"}` and answers `{"url": …}` |
 | `POST …/billing/portal` | Owners and admins | Opens the customer portal and answers `{"url": …}` |
 
@@ -184,10 +191,29 @@ session:
   `?checkout=canceled` after checkout. The addresses are fixed on the
   server; nothing in the request changes them.
 
-This release serves the billing API only. The billing page of
-`@plexusone/console` comes in a later systemforge-web release, which will
-enable it with `createConsoleApp({ billing: true })`; until then a host
-builds its own page on the API.
+`@plexusone/console` has the billing page, enabled with
+`createConsoleApp({ billing: true })`.
+
+### What is set to happen
+
+`subscription.next` says what is set to happen to the subscription, so a page does
+not say that it renews when it does not:
+
+| `next` | Say |
+|---|---|
+| None | It renews on `currentPeriodEnd` |
+| `kind: ends` | It ends at `at`, and the organization will be on `plan` |
+| `kind: changes` with a `plan` | It changes at `at` to `plan`, billed by `interval` |
+| `kind: changes` without one | It changes at `at`, and not to what |
+
+- **Show `at`,** which can differ from `currentPeriodEnd`. It can be missing.
+- **It is information.** The plan an organization is on does not depend on it, so
+  start nothing from it, such as a deletion period.
+- `cancelAtPeriodEnd` is true when it ends, for a page that does not know `next`.
+- It is read from the payment provider at each of the subscription's events, so a
+  subscription canceled before this was recorded shows it from its next event.
+- Canceling drops a downgrade that was waiting, and undoing the cancellation does
+  not bring it back.
 
 ## Which plan an organization is on
 
@@ -235,7 +261,9 @@ It provides:
 
 ```bash
 myapp billing sync --dry-run                       # what would change at Stripe
-myapp billing sync                                 # create or update products and prices
+myapp billing sync                                 # create or update products, prices and the portal
+myapp billing check                                # is the account set up? changes nothing
+myapp billing listen                               # the stripe listen command for local development
 myapp billing plan list                            # every organization with an operator's plan
 myapp billing plan show <organization>
 myapp billing plan set <organization> <plan> --note "partner pilot"
@@ -243,13 +271,18 @@ myapp billing plan clear <organization>
 ```
 
 An organization is named by its slug, its ID, or its owner's email address.
-A note is at most 200 characters. `sync` reads only the Stripe key, so it
-runs without starting the service.
+A note is at most 200 characters. `sync`, `check` and `listen` read only the
+configuration, so they run without starting the service.
+
+`check` reports each item as `ok`, `wrong` or `unknown`, and fails only when one is
+`wrong`. `unknown` is what it cannot read, such as the webhook endpoint with a key
+that may not. Run it before turning payments on and after an upgrade.
 
 ## Upgrading a database
 
-The tables and the operator's plan columns of `sf_subscriptions` are
-created by the Ent schema migration (`systemauth migrate`, or
+The tables, and the columns of `sf_subscriptions` for the operator's plan and for
+what is next (`billing_interval`, `next_kind`, `next_at`, `next_plan`,
+`next_interval`), are created by the Ent schema migration (`systemauth migrate`, or
 `Schema.Create`). Every deployment runs it on upgrading, with or without
 billing, since every query of subscriptions reads those columns. No SQL
 migration is needed.
