@@ -6,10 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/google/uuid"
-
 	"github.com/plexusone/systemforge/identity/credential"
-	"github.com/plexusone/systemforge/identity/ent/enttest"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 // TestLoginTokenPolicy verifies that the deployment's login token
@@ -62,7 +60,7 @@ func TestLoginTokenPolicy(t *testing.T) {
 // lifetime round-trips through Ent storage and can be cleared.
 func TestClientLoginTokenTTLPersists(t *testing.T) {
 	ctx := context.Background()
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)

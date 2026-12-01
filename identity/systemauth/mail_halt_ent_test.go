@@ -2,7 +2,6 @@ package systemauth
 
 import (
 	"context"
-	"database/sql"
 	"sync"
 	"testing"
 	"time"
@@ -11,6 +10,7 @@ import (
 	entsql "entgo.io/ent/dialect/sql"
 
 	"github.com/plexusone/systemforge/identity/ent"
+	"github.com/plexusone/systemforge/internal/sqlitedb"
 )
 
 func TestEntMailHaltStore(t *testing.T) {
@@ -64,7 +64,7 @@ func TestEntMailHaltStore(t *testing.T) {
 // lose the unique index.
 func singleConnClient(t *testing.T, name string) *ent.Client {
 	t.Helper()
-	db, err := sql.Open("sqlite3", "file:"+name+"?mode=memory&cache=shared&_fk=1")
+	db, err := sqlitedb.Open("file:" + name + "?mode=memory&cache=shared")
 	if err != nil {
 		t.Fatal(err)
 	}

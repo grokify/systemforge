@@ -10,19 +10,17 @@ import (
 	"github.com/ory/fosite"
 
 	"github.com/plexusone/systemforge/identity/ent"
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	"github.com/plexusone/systemforge/identity/ent/oauthauthcode"
 	"github.com/plexusone/systemforge/identity/ent/oauthtoken"
 	"github.com/plexusone/systemforge/identity/ent/principal"
-
-	_ "github.com/mattn/go-sqlite3"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 // newStorageClient opens an in-memory database with one OAuth app owned by
 // a service principal and returns the storage and a Fosite client for it.
 func newStorageClient(t *testing.T) (*ent.Client, *Storage, *Client) {
 	t.Helper()
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)

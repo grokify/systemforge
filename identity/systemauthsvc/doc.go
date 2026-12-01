@@ -11,7 +11,7 @@
 //     overrides, defaults and validation, in that order.
 //   - New: enforce the production requirements (signing key, https issuer,
 //     persistent database, secure cookies) unless Options.Dev is set; open
-//     PostgreSQL ("pgx") or SQLite ("sqlite3") or use an injected *sql.DB or
+//     PostgreSQL ("pgx") or SQLite (modernc.org/sqlite) or use an injected *sql.DB or
 //     Ent client; optionally migrate; bootstrap the system user that owns
 //     statically configured clients; register or update those clients; and
 //     select the Ent-backed token, login session, login state and consent

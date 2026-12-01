@@ -16,17 +16,15 @@ import (
 	"github.com/plexusone/systemforge/identity/accesschange"
 	"github.com/plexusone/systemforge/identity/ent"
 	entaccess "github.com/plexusone/systemforge/identity/ent/accesschange"
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	"github.com/plexusone/systemforge/identity/ent/principal"
 	"github.com/plexusone/systemforge/identity/ent/principalmembership"
 	"github.com/plexusone/systemforge/identity/ent/resourcegrant"
 	"github.com/plexusone/systemforge/identity/organization"
 	"github.com/plexusone/systemforge/internal/pgtest"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 	"github.com/plexusone/systemforge/internal/syncrec"
 
 	grants "github.com/plexusone/systemforge/identity/resourcegrant"
-
-	_ "github.com/mattn/go-sqlite3"
 )
 
 const projectType = "demo_project"
@@ -67,7 +65,7 @@ func (s *sinkRec) reasons() []accesschange.Reason {
 
 func newFixture(t *testing.T, opts ...grants.Option) *fixture {
 	t.Helper()
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)

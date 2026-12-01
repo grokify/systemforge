@@ -4,11 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/google/uuid"
-
 	"github.com/plexusone/systemforge/contract/audit"
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	"github.com/plexusone/systemforge/identity/organization"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 type recordingEmitter struct{ events []audit.Event }
@@ -20,7 +18,7 @@ func (r *recordingEmitter) Emit(_ context.Context, ev *audit.Event) error {
 
 func TestMembershipAuditEvents(t *testing.T) {
 	ctx := context.Background()
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)

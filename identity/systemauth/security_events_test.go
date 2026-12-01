@@ -11,8 +11,8 @@ import (
 	"github.com/ory/fosite/handler/openid"
 
 	"github.com/plexusone/systemforge/contract/audit"
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	entprincipal "github.com/plexusone/systemforge/identity/ent/principal"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 // TestTokenFamilyRevocationEvents verifies that revoking a token family,
@@ -20,7 +20,7 @@ import (
 // recorded with its reason.
 func TestTokenFamilyRevocationEvents(t *testing.T) {
 	ctx := context.Background()
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)

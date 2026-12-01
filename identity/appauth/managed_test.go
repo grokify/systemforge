@@ -44,7 +44,7 @@ func newManagedEnv(t *testing.T) *env {
 	}
 	svc, err := systemauthsvc.New(t.Context(), &systemauthsvc.Config{
 		Issuer:   saSrv.URL,
-		Database: &systemauth.DatabaseConfig{Driver: "sqlite", DSN: "file:" + filepath.Join(t.TempDir(), "systemauth.db") + "?_fk=1"},
+		Database: &systemauth.DatabaseConfig{Driver: "sqlite", DSN: "file:" + filepath.Join(t.TempDir(), "systemauth.db")},
 		Clients: []systemauth.ClientConfig{{
 			ID: "app", Secret: clientSecret, Type: "confidential", Name: "App",
 			RedirectURIs:      []string{e.app.URL + "/bff/auth/callback"},

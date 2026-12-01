@@ -9,13 +9,13 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/plexusone/systemforge/identity/ent"
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	"github.com/plexusone/systemforge/identity/oauthclient"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 func TestEntStoresDeleteExpired(t *testing.T) {
 	ctx := context.Background()
-	client := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	client := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := client.Close(); err != nil {
 			t.Errorf("close: %v", err)
@@ -53,7 +53,7 @@ func TestEntStoresDeleteExpired(t *testing.T) {
 
 func TestEntStoresOpportunisticCleanup(t *testing.T) {
 	ctx := context.Background()
-	client := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	client := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := client.Close(); err != nil {
 			t.Errorf("close: %v", err)
@@ -110,7 +110,7 @@ func newEntSocialServer(t *testing.T, client *ent.Client, owner uuid.UUID, f *fa
 // checks a second server on the same database (a restart or another
 // replica) accepts the login session.
 func TestSocialLoginEntDefaultsSurviveRestart(t *testing.T) {
-	client := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	client := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := client.Close(); err != nil {
 			t.Errorf("close: %v", err)

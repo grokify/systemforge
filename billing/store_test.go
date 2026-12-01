@@ -2,10 +2,12 @@ package billing
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"testing"
 	"time"
+
+	"github.com/plexusone/systemforge/internal/sqlitedb"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 
 	"entgo.io/ent/dialect"
 	entsql "entgo.io/ent/dialect/sql"
@@ -15,8 +17,6 @@ import (
 
 	"github.com/plexusone/systemforge/identity/ent"
 	"github.com/plexusone/systemforge/internal/pgtest"
-
-	_ "github.com/mattn/go-sqlite3"
 )
 
 // backend opens a migrated, empty database.
@@ -34,7 +34,7 @@ func openDB(t *testing.T) *ent.Client { return openSQLite(t) }
 // One connection serializes access, as SQLite requires.
 func openSQLite(t *testing.T) *ent.Client {
 	t.Helper()
-	db, err := sql.Open("sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db, err := sqlitedb.Open(sqlitetest.Memory())
 	if err != nil {
 		t.Fatalf("opening sqlite: %v", err)
 	}

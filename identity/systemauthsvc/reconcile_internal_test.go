@@ -6,12 +6,9 @@ import (
 	"log/slog"
 	"testing"
 
-	"github.com/google/uuid"
-	_ "github.com/mattn/go-sqlite3"
-
 	"github.com/plexusone/systemforge/authz/mode"
 	"github.com/plexusone/systemforge/authz/rebac/spicedb"
-	"github.com/plexusone/systemforge/identity/ent/enttest"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 // emptyGraph is a graph with no relationships that accepts writes.
@@ -28,7 +25,7 @@ func (emptyGraph) DeleteRelationshipsExact(context.Context, []*spicedb.Relations
 // RunJobs runs the graph reconciler of a rebac authorization mode on its
 // schedule, and AuthzReconciler exposes it for on-demand runs.
 func TestRunJobsRunsTheReconciler(t *testing.T) {
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)

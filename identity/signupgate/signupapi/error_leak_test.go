@@ -11,15 +11,15 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	"github.com/plexusone/systemforge/identity/signupgate"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 // TestInternalErrorsDoNotLeak expects a database failure to be logged and
 // kept out of the response, including the per-address failures of a
 // waitlist invitation.
 func TestInternalErrorsDoNotLeak(t *testing.T) {
-	client := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	client := sqlitetest.Client(t, sqlitetest.Memory())
 	admin := uuid.New()
 	var logs bytes.Buffer
 	h, err := New(Options{

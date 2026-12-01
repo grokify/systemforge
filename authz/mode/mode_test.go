@@ -4,6 +4,8 @@ import (
 	"context"
 	"testing"
 
+	"github.com/plexusone/systemforge/internal/sqlitetest"
+
 	"github.com/google/uuid"
 
 	"github.com/plexusone/systemforge/authz"
@@ -11,11 +13,8 @@ import (
 	"github.com/plexusone/systemforge/authz/noop"
 	"github.com/plexusone/systemforge/authz/rbac"
 	"github.com/plexusone/systemforge/identity/ent"
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	"github.com/plexusone/systemforge/identity/ent/principal"
 	"github.com/plexusone/systemforge/identity/organization"
-
-	_ "github.com/mattn/go-sqlite3"
 )
 
 // demoVocabulary is an application whose projects accept collaborators.
@@ -31,7 +30,7 @@ func (demoVocabulary) SpiceDBSchema() string          { return authz.ResourceRol
 
 func newDB(t *testing.T) *ent.Client {
 	t.Helper()
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)

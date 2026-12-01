@@ -14,7 +14,7 @@ import (
 )
 
 func TestOrgMemberCommands(t *testing.T) {
-	dsn := "file:" + filepath.Join(t.TempDir(), "sa.db") + "?_fk=1"
+	dsn := "file:" + filepath.Join(t.TempDir(), "sa.db")
 	db := []string{"--db-driver", "sqlite", "--db-dsn", dsn, "--issuer", "https://auth.example.com"}
 	cli := func(args ...string) (string, error) { return runCLI(t, append(args, db...)...) }
 	if out, err := cli("migrate"); err != nil {

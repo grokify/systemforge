@@ -6,13 +6,12 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	_ "github.com/mattn/go-sqlite3"
 
 	"github.com/plexusone/systemforge/identity/accesschange"
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	"github.com/plexusone/systemforge/identity/ent/principal"
 	"github.com/plexusone/systemforge/identity/organization"
 	"github.com/plexusone/systemforge/identity/relyingparty"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 // TestSharedCacheInTheMonolith verifies the same-process arrangement of
@@ -20,7 +19,7 @@ import (
 // relying parties read, so a removal is visible on the next request.
 func TestSharedCacheInTheMonolith(t *testing.T) {
 	ctx := context.Background()
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)

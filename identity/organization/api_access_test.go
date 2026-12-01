@@ -12,9 +12,9 @@ import (
 
 	"github.com/plexusone/systemforge/authz/rbac"
 	"github.com/plexusone/systemforge/identity/ent"
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	"github.com/plexusone/systemforge/identity/organization"
 	"github.com/plexusone/systemforge/identity/requestprincipal"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 // memberAuthorizer authorizes from real memberships, with optional
@@ -42,7 +42,7 @@ type orgAPI struct {
 
 func newOrgAPI(t *testing.T, admins ...uuid.UUID) *orgAPI {
 	t.Helper()
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)
@@ -188,7 +188,7 @@ func TestPlatformAdminListsAllOrganizations(t *testing.T) {
 }
 
 func TestOrganizationAPIFailsClosed(t *testing.T) {
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)

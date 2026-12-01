@@ -115,7 +115,7 @@ func TestProductionServerWithKeyFromEnv(t *testing.T) {
 		addr:       "127.0.0.1:8081",
 		keyID:      "prod-1",
 		dbDriver:   "sqlite",
-		dbDSN:      "file:" + dbPath + "?_fk=1",
+		dbDSN:      "file:" + dbPath,
 		migrate:    true,
 	}
 	a, err := newApp(t.Context(), opts, discardLogger())
@@ -215,7 +215,7 @@ func TestSigningKeyFileAndRotationKeyID(t *testing.T) {
 func TestServeRefusesAnUnmigratedDatabase(t *testing.T) {
 	// With migrations off, as in a deploy that runs `migrate` separately, a
 	// database that was not migrated stops the server from starting.
-	dsn := "file:" + filepath.Join(t.TempDir(), "sa.db") + "?_fk=1"
+	dsn := "file:" + filepath.Join(t.TempDir(), "sa.db")
 	opts := &options{dev: true, addr: ":8081", dbDriver: "sqlite", dbDSN: dsn, migrate: false}
 	a, err := newApp(t.Context(), opts, discardLogger())
 	if err == nil {

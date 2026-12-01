@@ -14,7 +14,7 @@ import (
 	gojwt "github.com/golang-jwt/jwt/v5"
 	"github.com/plexusone/omnimail/memsender"
 
-	"github.com/plexusone/systemforge/identity/ent/enttest"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 // verifyJWT checks a token against the server's JWKS (by kid).
@@ -87,7 +87,7 @@ func TestIDTokenIssuedAndVerifiable(t *testing.T) {
 }
 
 func TestIDTokenIssuedEnt(t *testing.T) {
-	client := enttest.Open(t, "sqlite3", "file:oidc_ent?mode=memory&cache=shared&_fk=1")
+	client := sqlitetest.Client(t, "file:oidc_ent?mode=memory&cache=shared")
 	t.Cleanup(func() {
 		if err := client.Close(); err != nil {
 			t.Errorf("close: %v", err)

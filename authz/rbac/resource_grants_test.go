@@ -4,6 +4,8 @@ import (
 	"context"
 	"testing"
 
+	"github.com/plexusone/systemforge/internal/sqlitetest"
+
 	"entgo.io/ent/dialect"
 	entsql "entgo.io/ent/dialect/sql"
 	"github.com/google/uuid"
@@ -12,13 +14,10 @@ import (
 	"github.com/plexusone/systemforge/authz/providertest"
 	"github.com/plexusone/systemforge/authz/rbac"
 	"github.com/plexusone/systemforge/identity/ent"
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	"github.com/plexusone/systemforge/identity/ent/principal"
 	"github.com/plexusone/systemforge/identity/organization"
 	"github.com/plexusone/systemforge/identity/resourcegrant"
 	"github.com/plexusone/systemforge/internal/pgtest"
-
-	_ "github.com/mattn/go-sqlite3"
 )
 
 // grantProvider builds the role-based provider over an in-memory database
@@ -70,7 +69,7 @@ func demoRegistry(t *testing.T, r *authz.VocabularyRegistry) *authz.VocabularyRe
 // role-based provider. The relationship-based provider runs the same suite
 // in its integration tests.
 func TestResourceGrantConformance(t *testing.T) {
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)

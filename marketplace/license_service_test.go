@@ -8,14 +8,12 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/plexusone/systemforge/identity/ent"
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	"github.com/plexusone/systemforge/identity/ent/principal"
-
-	_ "github.com/mattn/go-sqlite3"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 func newLicenseTestClient(t *testing.T) *ent.Client {
-	client := enttest.Open(t, "sqlite3", "file:ent?mode=memory&cache=shared&_fk=1")
+	client := sqlitetest.Client(t, "file:ent?mode=memory&cache=shared")
 	t.Cleanup(func() {
 		if err := client.Close(); err != nil {
 			t.Logf("failed to close client: %v", err)

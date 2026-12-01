@@ -17,10 +17,10 @@ import (
 	"github.com/plexusone/systemforge/identity/ent/principal"
 	"github.com/plexusone/systemforge/identity/pgschema"
 	"github.com/plexusone/systemforge/identity/systemauth"
+	"github.com/plexusone/systemforge/internal/sqlitedb"
 
-	// Database drivers: "pgx" (PostgreSQL) and "sqlite3".
+	// Database drivers: "pgx" (PostgreSQL), and "sqlite" through sqlitedb.
 	_ "github.com/jackc/pgx/v5/stdlib"
-	_ "github.com/mattn/go-sqlite3"
 )
 
 // Database is an Ent client with its underlying connection pool.
@@ -45,7 +45,7 @@ func driverDialect(driver string) (driverName, dialectName string, err error) {
 	case "postgres", "postgresql", "pgx":
 		return "pgx", dialect.Postgres, nil
 	case "sqlite", "sqlite3":
-		return "sqlite3", dialect.SQLite, nil
+		return sqlitedb.Driver, dialect.SQLite, nil
 	case "mysql":
 		return "", "", errors.New("database driver mysql is not supported; use postgres or sqlite")
 	default:
@@ -54,15 +54,22 @@ func driverDialect(driver string) (driverName, dialectName string, err error) {
 }
 
 // OpenDatabase opens the configured database without connecting:
-// PostgreSQL through the pgx stdlib driver, SQLite through go-sqlite3,
-// each with the matching Ent dialect. A PostgreSQL pool holds at most
+// PostgreSQL through the pgx stdlib driver, SQLite through modernc.org/sqlite,
+// each with the matching Ent dialect. SQLite's foreign keys are on unless the
+// DSN turns them off. A PostgreSQL pool holds at most
 // cfg.OpenConns connections, and keeps up to five of them idle.
 func OpenDatabase(cfg *systemauth.DatabaseConfig) (*Database, error) {
 	driverName, dialectName, err := driverDialect(cfg.Driver)
 	if err != nil {
 		return nil, err
 	}
-	db, err := sql.Open(driverName, cfg.DSN)
+	dsn := cfg.DSN
+	if dialectName == dialect.SQLite {
+		if dsn, err = sqlitedb.DSN(dsn); err != nil {
+			return nil, fmt.Errorf("opening %s database: %w", cfg.Driver, err)
+		}
+	}
+	db, err := sql.Open(driverName, dsn)
 	if err != nil {
 		return nil, fmt.Errorf("opening %s database: %w", cfg.Driver, err)
 	}

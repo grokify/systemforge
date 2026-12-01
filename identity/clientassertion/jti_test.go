@@ -6,17 +6,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/google/uuid"
 	"github.com/ory/fosite"
 
-	"github.com/plexusone/systemforge/identity/ent/enttest"
-
-	_ "github.com/mattn/go-sqlite3"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 func newStore(t *testing.T) *JTIStore {
 	t.Helper()
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)

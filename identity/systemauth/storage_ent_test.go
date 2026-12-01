@@ -11,10 +11,8 @@ import (
 
 	"github.com/plexusone/systemforge/identity/accesschange"
 	"github.com/plexusone/systemforge/identity/ent"
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	"github.com/plexusone/systemforge/identity/ent/principal"
-
-	_ "github.com/mattn/go-sqlite3"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 // createTestOwner creates a service principal to own test OAuth clients and
@@ -34,7 +32,7 @@ func createTestOwner(t *testing.T, client *ent.Client) uuid.UUID {
 
 func TestEntStorageClient(t *testing.T) {
 	// Create an in-memory SQLite database for testing
-	client := enttest.Open(t, "sqlite3", "file:ent?mode=memory&cache=shared&_fk=1")
+	client := sqlitetest.Client(t, "file:ent?mode=memory&cache=shared")
 	defer func() { _ = client.Close() }()
 
 	// Create a test user for owner_id
@@ -121,7 +119,7 @@ func TestEntStorageClient(t *testing.T) {
 }
 
 func TestEntStoragePublicClient(t *testing.T) {
-	client := enttest.Open(t, "sqlite3", "file:ent?mode=memory&cache=shared&_fk=1")
+	client := sqlitetest.Client(t, "file:ent?mode=memory&cache=shared")
 	defer func() { _ = client.Close() }()
 
 	ownerID := createTestOwner(t, client)
@@ -155,7 +153,7 @@ func TestEntStoragePublicClient(t *testing.T) {
 }
 
 func TestEntStorageClientNotFound(t *testing.T) {
-	client := enttest.Open(t, "sqlite3", "file:ent?mode=memory&cache=shared&_fk=1")
+	client := sqlitetest.Client(t, "file:ent?mode=memory&cache=shared")
 	defer func() { _ = client.Close() }()
 
 	storage := NewEntStorage(client)
@@ -176,7 +174,7 @@ func TestEntStorageClientNotFound(t *testing.T) {
 }
 
 func TestEntStorageAccessToken(t *testing.T) {
-	client := enttest.Open(t, "sqlite3", "file:ent?mode=memory&cache=shared&_fk=1")
+	client := sqlitetest.Client(t, "file:ent?mode=memory&cache=shared")
 	defer func() { _ = client.Close() }()
 
 	ownerID := createTestOwner(t, client)
@@ -258,7 +256,7 @@ func TestEntStorageAccessToken(t *testing.T) {
 }
 
 func TestEntStorageRefreshToken(t *testing.T) {
-	client := enttest.Open(t, "sqlite3", "file:ent?mode=memory&cache=shared&_fk=1")
+	client := sqlitetest.Client(t, "file:ent?mode=memory&cache=shared")
 	defer func() { _ = client.Close() }()
 
 	ownerID := createTestOwner(t, client)
@@ -331,7 +329,7 @@ func TestEntStorageRefreshToken(t *testing.T) {
 // duplicate client ID is reported as ErrClientExists; other constraint
 // failures, such as an owner that does not exist, surface as themselves.
 func TestEntStorageCreateClientConstraintErrors(t *testing.T) {
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)
@@ -371,7 +369,7 @@ func TestEntStorageCreateClientConstraintErrors(t *testing.T) {
 // JWT ID is recorded and then rejected, which private_key_jwt client
 // authentication relies on.
 func TestEntStorageClientAssertionReplay(t *testing.T) {
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)
@@ -392,7 +390,7 @@ func TestEntStorageClientAssertionReplay(t *testing.T) {
 // subject that is not a principal (a client) records none (ADR-010).
 func TestRevokeSubjectTokensRecordsAccessChange(t *testing.T) {
 	ctx := context.Background()
-	client := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	client := sqlitetest.Client(t, sqlitetest.Memory())
 	defer func() { _ = client.Close() }()
 	var announced []accesschange.Change
 	storage := NewEntStorage(client, WithEntAccessChangeSink(accesschange.SinkFunc(func(c accesschange.Change) {

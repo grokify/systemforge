@@ -6,17 +6,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/google/uuid"
-	_ "github.com/mattn/go-sqlite3"
-
 	"github.com/plexusone/systemforge/identity/ent"
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	"github.com/plexusone/systemforge/identity/ent/human"
 	"github.com/plexusone/systemforge/identity/principal"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 func TestGrantRevokeList(t *testing.T) {
-	client := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	client := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := client.Close(); err != nil {
 			t.Errorf("closing ent client: %v", err)

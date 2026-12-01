@@ -24,7 +24,7 @@ func runCLI(t *testing.T, args ...string) (string, error) {
 }
 
 func TestInviteCommands(t *testing.T) {
-	db := []string{"--db-driver", "sqlite", "--db-dsn", "file:" + filepath.Join(t.TempDir(), "sa.db") + "?_fk=1", "--issuer", "https://auth.example.com"}
+	db := []string{"--db-driver", "sqlite", "--db-dsn", "file:" + filepath.Join(t.TempDir(), "sa.db"), "--issuer", "https://auth.example.com"}
 	cli := func(args ...string) (string, error) { return runCLI(t, append(args, db...)...) }
 
 	if out, err := cli("migrate"); err != nil {
@@ -83,7 +83,7 @@ func TestInviteOnlyFlags(t *testing.T) {
 }
 
 func TestWaitlistCommands(t *testing.T) {
-	dsn := "file:" + filepath.Join(t.TempDir(), "sa.db") + "?_fk=1"
+	dsn := "file:" + filepath.Join(t.TempDir(), "sa.db")
 	db := []string{"--db-driver", "sqlite", "--db-dsn", dsn, "--issuer", "https://auth.example.com"}
 	cli := func(args ...string) (string, error) { return runCLI(t, append(args, db...)...) }
 	if out, err := cli("migrate"); err != nil {
@@ -120,7 +120,7 @@ func TestWaitlistCommands(t *testing.T) {
 }
 
 func TestMigrateCheck(t *testing.T) {
-	db := []string{"--db-driver", "sqlite", "--db-dsn", "file:" + filepath.Join(t.TempDir(), "sa.db") + "?_fk=1", "--issuer", "https://auth.example.com"}
+	db := []string{"--db-driver", "sqlite", "--db-dsn", "file:" + filepath.Join(t.TempDir(), "sa.db"), "--issuer", "https://auth.example.com"}
 	cli := func(args ...string) (string, error) { return runCLI(t, append(args, db...)...) }
 
 	// An unmigrated database fails the check and names the fix, and the check

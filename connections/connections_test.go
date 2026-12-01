@@ -12,7 +12,6 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	_ "github.com/mattn/go-sqlite3" // registers the "sqlite3" driver
 	cf "github.com/plexusone/connectforge"
 	"github.com/plexusone/connectforge/cryptotest"
 	"github.com/plexusone/connectforge/provider"
@@ -26,6 +25,7 @@ import (
 	"github.com/plexusone/systemforge/authz"
 	"github.com/plexusone/systemforge/connections"
 	sfaudit "github.com/plexusone/systemforge/contract/audit"
+	"github.com/plexusone/systemforge/internal/sqlitedb"
 	"github.com/plexusone/systemforge/keys"
 )
 
@@ -50,7 +50,7 @@ func openKeys(t *testing.T) *keys.Keys {
 
 func openSQLite(t *testing.T) *sql.DB {
 	t.Helper()
-	db, err := sql.Open("sqlite3", "file:"+filepath.Join(t.TempDir(), "sf.db")+"?_fk=1&_txlock=immediate&_busy_timeout=10000")
+	db, err := sqlitedb.Open("file:" + filepath.Join(t.TempDir(), "sf.db") + "?_txlock=immediate&_busy_timeout=10000")
 	if err != nil {
 		t.Fatal(err)
 	}

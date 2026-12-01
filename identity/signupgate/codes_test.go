@@ -1,7 +1,6 @@
 package signupgate
 
 import (
-	"database/sql"
 	"errors"
 	"path/filepath"
 	"strings"
@@ -11,17 +10,17 @@ import (
 
 	entsql "entgo.io/ent/dialect/sql"
 	"github.com/google/uuid"
-	_ "github.com/mattn/go-sqlite3"
 
 	"github.com/plexusone/systemforge/identity/ent"
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	"github.com/plexusone/systemforge/identity/ent/signupcode"
 	"github.com/plexusone/systemforge/identity/systemauth"
+	"github.com/plexusone/systemforge/internal/sqlitedb"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 func newClient(t *testing.T) *ent.Client {
 	t.Helper()
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("closing ent client: %v", err)
@@ -252,7 +251,7 @@ func TestListCodesKeepsCreationOrderWhenTimesTie(t *testing.T) {
 // file database and checks that exactly its use limit is reserved.
 func TestReserveIsExactUnderConcurrency(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "codes.db")
-	db, err := sql.Open("sqlite3", "file:"+path+"?_fk=1&_busy_timeout=10000&_journal_mode=WAL")
+	db, err := sqlitedb.Open("file:" + path + "?_busy_timeout=10000&_journal_mode=WAL")
 	if err != nil {
 		t.Fatal(err)
 	}

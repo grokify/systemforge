@@ -7,12 +7,10 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/plexusone/systemforge/identity/ent"
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	"github.com/plexusone/systemforge/identity/ent/principal"
 	"github.com/plexusone/systemforge/identity/ent/principalmembership"
 	"github.com/plexusone/systemforge/identity/organization"
-
-	_ "github.com/mattn/go-sqlite3"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 func newHuman(t *testing.T, db *ent.Client, email string) uuid.UUID {
@@ -32,7 +30,7 @@ func newHuman(t *testing.T, db *ent.Client, email string) uuid.UUID {
 // returns only active memberships unless IncludeInactive is passed.
 func TestListExcludesInactiveMemberships(t *testing.T) {
 	ctx := context.Background()
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)
@@ -85,7 +83,7 @@ func TestListExcludesInactiveMemberships(t *testing.T) {
 // without a type takes the schema default.
 func TestCreateDefaultsType(t *testing.T) {
 	ctx := context.Background()
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)

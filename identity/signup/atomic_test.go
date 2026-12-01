@@ -5,20 +5,18 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/google/uuid"
-
 	"github.com/plexusone/systemforge/authz"
 	"github.com/plexusone/systemforge/identity/ent"
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	"github.com/plexusone/systemforge/identity/invite"
 	"github.com/plexusone/systemforge/identity/organization"
 	"github.com/plexusone/systemforge/identity/principal"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 	"github.com/plexusone/systemforge/internal/syncrec"
 )
 
 func newSyncedFixture(t *testing.T, rec *syncrec.Recorder, mode authz.SyncMode) (*ent.Client, Service) {
 	t.Helper()
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)

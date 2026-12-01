@@ -9,8 +9,8 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/plexusone/systemforge/identity/ent"
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	"github.com/plexusone/systemforge/identity/ent/seatassignment"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 // An assignment that runs while another is between its capacity check and
@@ -19,7 +19,7 @@ import (
 // first one's seat assignment is inserted.
 func TestAssignSeatInterleavedNeverExceedsSeats(t *testing.T) {
 	ctx := context.Background()
-	client := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	client := sqlitetest.Client(t, sqlitetest.File(t))
 	t.Cleanup(func() {
 		if err := client.Close(); err != nil {
 			t.Errorf("close: %v", err)
@@ -87,7 +87,7 @@ func TestAssignSeatInterleavedNeverExceedsSeats(t *testing.T) {
 // Update must not overwrite used_seats with a stale value.
 func TestUpdateKeepsUsedSeats(t *testing.T) {
 	ctx := context.Background()
-	client := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	client := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := client.Close(); err != nil {
 			t.Errorf("close: %v", err)

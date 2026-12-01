@@ -6,14 +6,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/google/uuid"
-
-	"github.com/plexusone/systemforge/identity/ent/enttest"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 func newWaitlist(t *testing.T) *Waitlist {
 	t.Helper()
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("closing ent client: %v", err)

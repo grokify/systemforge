@@ -15,11 +15,11 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/plexusone/systemforge/identity/ent"
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	entprincipal "github.com/plexusone/systemforge/identity/ent/principal"
 	"github.com/plexusone/systemforge/identity/invite"
 	"github.com/plexusone/systemforge/identity/organization"
 	"github.com/plexusone/systemforge/internal/pgtest"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 	"github.com/plexusone/systemforge/internal/syncrec"
 )
 
@@ -50,7 +50,7 @@ func seedInviteOrg(t *testing.T, db *ent.Client) (orgID, inviter uuid.UUID) {
 // stored, still finds the invite, and stops working when resent.
 func TestInviteTokensAreHashed(t *testing.T) {
 	ctx := context.Background()
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)
@@ -144,7 +144,7 @@ func TestHashInviteTokensMigration(t *testing.T) {
 // sync failure does not undo the acceptance in the default eventual mode.
 func TestAcceptSyncsMembershipToAuthz(t *testing.T) {
 	ctx := context.Background()
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)

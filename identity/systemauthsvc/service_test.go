@@ -5,7 +5,6 @@ import (
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
-	"database/sql"
 	"encoding/json"
 	"encoding/pem"
 	"errors"
@@ -34,6 +33,7 @@ import (
 	"github.com/plexusone/systemforge/identity/systemauth"
 	"github.com/plexusone/systemforge/identity/systemauthsvc"
 	"github.com/plexusone/systemforge/internal/pgtest"
+	"github.com/plexusone/systemforge/internal/sqlitedb"
 )
 
 func discardLogger() *slog.Logger { return slog.New(slog.NewTextHandler(io.Discard, nil)) }
@@ -65,7 +65,7 @@ func keyPEM(t *testing.T, key *rsa.PrivateKey) string {
 
 func sqliteDSN(t *testing.T) string {
 	t.Helper()
-	return "file:" + filepath.Join(t.TempDir(), "systemauth.db") + "?_fk=1"
+	return "file:" + filepath.Join(t.TempDir(), "systemauth.db")
 }
 
 func closeService(t *testing.T, s *systemauthsvc.Service) {
@@ -401,7 +401,7 @@ func TestMetadataMatchesDiscovery(t *testing.T) {
 }
 
 func TestInjectedDatabase(t *testing.T) {
-	db, err := sql.Open("sqlite3", sqliteDSN(t))
+	db, err := sqlitedb.Open(sqliteDSN(t))
 	if err != nil {
 		t.Fatal(err)
 	}

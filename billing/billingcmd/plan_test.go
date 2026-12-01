@@ -31,7 +31,7 @@ func TestPlanCommands(t *testing.T) {
 	}
 	cfg := &systemauthsvc.Config{
 		Billing:  &systemauth.BillingConfig{},
-		Database: &systemauth.DatabaseConfig{Driver: "sqlite", DSN: "file:" + filepath.Join(t.TempDir(), "sa.db") + "?_fk=1"},
+		Database: &systemauth.DatabaseConfig{Driver: "sqlite", DSN: "file:" + filepath.Join(t.TempDir(), "sa.db")},
 	}
 	if err := systemauthsvc.Migrate(ctx, cfg); err != nil {
 		t.Fatal(err)

@@ -7,13 +7,12 @@ import (
 	"testing"
 
 	"github.com/google/uuid"
-	_ "github.com/mattn/go-sqlite3"
 
 	"github.com/plexusone/systemforge/authz"
 	"github.com/plexusone/systemforge/authz/noop"
 	"github.com/plexusone/systemforge/identity/ent"
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	"github.com/plexusone/systemforge/identity/principal"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 // adminSyncer records platform-admin syncs and principal registrations.
@@ -41,7 +40,7 @@ func (s *adminSyncer) SetPlatformAdmin(_ context.Context, id uuid.UUID, admin bo
 
 func newService(t *testing.T, opts ...principal.ServiceOption) (principal.Service, *ent.Client, *adminSyncer) {
 	t.Helper()
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)

@@ -4,9 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/google/uuid"
-
-	"github.com/plexusone/systemforge/identity/ent/enttest"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 // ephemeralConfig lets a test provider generate its signing key.
@@ -18,7 +16,7 @@ func ephemeralConfig(cfg *Config) *Config {
 // TestNewProviderConstructs guards against the provider's storage drifting
 // from fosite.Storage, which makes Fosite's Compose panic.
 func TestNewProviderConstructs(t *testing.T) {
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)

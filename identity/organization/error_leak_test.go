@@ -9,8 +9,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	"github.com/plexusone/systemforge/identity/organization"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 // errInternal stands in for a database error whose text must never reach
@@ -30,7 +30,7 @@ func (failingMembers) ListMembers(context.Context, uuid.UUID, ...organization.Li
 // source to answer 500 with a generic message, not the error's text.
 func TestInternalErrorsDoNotLeak(t *testing.T) {
 	ctx := context.Background()
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)

@@ -10,8 +10,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/ory/fosite"
 
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	entprincipal "github.com/plexusone/systemforge/identity/ent/principal"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 // TestDeactivatedPrincipalLosesTokens verifies that deactivating a
@@ -20,7 +20,7 @@ import (
 // their family is revoked for good.
 func TestDeactivatedPrincipalLosesTokens(t *testing.T) {
 	ctx := context.Background()
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)
@@ -84,7 +84,7 @@ func TestDeactivatedPrincipalLosesTokens(t *testing.T) {
 
 func TestPrincipalActive(t *testing.T) {
 	ctx := context.Background()
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)

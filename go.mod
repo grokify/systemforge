@@ -32,7 +32,6 @@ require (
 	github.com/grokify/guardsql v0.4.0
 	github.com/invopop/jsonschema v0.14.0
 	github.com/jackc/pgx/v5 v5.13.0
-	github.com/mattn/go-sqlite3 v1.14.53
 	github.com/opensecurity-dev/ocsf-schema-go v0.3.0
 	github.com/ory/fosite v0.49.0
 	github.com/plexusone/connectforge v0.7.0
@@ -54,6 +53,7 @@ require (
 	golang.org/x/sys v0.50.0
 	google.golang.org/grpc v1.85.0
 	gopkg.in/yaml.v3 v3.0.1
+	modernc.org/sqlite v1.63.0
 )
 
 require (
@@ -298,6 +298,5 @@ require (
 	modernc.org/libc v1.82.14 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.13.1 // indirect
-	modernc.org/sqlite v1.63.0 // indirect
 	resenje.org/singleflight v0.4.3 // indirect
 )

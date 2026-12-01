@@ -2,7 +2,6 @@ package systemauth_test
 
 import (
 	"context"
-	"database/sql"
 	"testing"
 	"time"
 
@@ -15,15 +14,15 @@ import (
 	"github.com/plexusone/systemforge/identity/systemauth"
 	"github.com/plexusone/systemforge/identity/systemauth/storetest"
 	"github.com/plexusone/systemforge/internal/pgtest"
-
-	_ "github.com/mattn/go-sqlite3"
+	"github.com/plexusone/systemforge/internal/sqlitedb"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 // openSQLite returns a migrated Ent client on a private in-memory SQLite
 // database. One connection serializes access, as SQLite requires.
 func openSQLite(t *testing.T) *ent.Client {
 	t.Helper()
-	db, err := sql.Open("sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db, err := sqlitedb.Open(sqlitetest.Memory())
 	if err != nil {
 		t.Fatalf("opening sqlite: %v", err)
 	}

@@ -2,7 +2,6 @@ package scimtoken_test
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"strings"
 	"sync"
@@ -12,7 +11,6 @@ import (
 	"entgo.io/ent/dialect"
 	entsql "entgo.io/ent/dialect/sql"
 	"github.com/google/uuid"
-	_ "github.com/mattn/go-sqlite3"
 
 	"github.com/plexusone/systemforge/authz"
 	"github.com/plexusone/systemforge/authz/rbac"
@@ -20,6 +18,8 @@ import (
 	"github.com/plexusone/systemforge/identity/ent"
 	"github.com/plexusone/systemforge/identity/scim/scimtoken"
 	"github.com/plexusone/systemforge/internal/pgtest"
+	"github.com/plexusone/systemforge/internal/sqlitedb"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 type backend struct {
@@ -33,7 +33,7 @@ var backends = []backend{{"sqlite", openSQLite}, {"postgres", openPostgres}}
 // One connection serializes access, as SQLite requires.
 func openSQLite(t *testing.T) *ent.Client {
 	t.Helper()
-	db, err := sql.Open("sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db, err := sqlitedb.Open(sqlitetest.Memory())
 	if err != nil {
 		t.Fatalf("opening sqlite: %v", err)
 	}

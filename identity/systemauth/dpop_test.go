@@ -13,7 +13,7 @@ import (
 	"github.com/grokify/goauth/dpop"
 	"github.com/ory/fosite"
 
-	"github.com/plexusone/systemforge/identity/ent/enttest"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 const testTokenURL = testIssuer + "/oauth/token"
@@ -99,7 +99,7 @@ func TestDPoPCodeFlowWithDPoPJKT(t *testing.T) {
 // TestDPoPCodeFlowWithDPoPJKTEnt is TestDPoPCodeFlowWithDPoPJKT with Ent
 // storage: a refused exchange leaves the code usable with either storage.
 func TestDPoPCodeFlowWithDPoPJKTEnt(t *testing.T) {
-	client := enttest.Open(t, "sqlite3", "file:dpop_code_flow?mode=memory&cache=shared&_fk=1")
+	client := sqlitetest.Client(t, "file:dpop_code_flow?mode=memory&cache=shared")
 	t.Cleanup(func() {
 		if err := client.Close(); err != nil {
 			t.Errorf("close: %v", err)

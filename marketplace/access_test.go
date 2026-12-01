@@ -13,8 +13,8 @@ import (
 
 	"github.com/plexusone/systemforge/authz/rbac"
 	"github.com/plexusone/systemforge/identity/ent"
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	"github.com/plexusone/systemforge/identity/requestprincipal"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 // principalHeader names the principal a test request authenticates as.
@@ -43,7 +43,7 @@ type accessFixture struct {
 func newAccessFixture(t *testing.T) *accessFixture {
 	t.Helper()
 	ctx := context.Background()
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)
@@ -284,7 +284,7 @@ func TestLicenseAccess(t *testing.T) {
 // only published listings can be read.
 func TestOrgScopedOperationsFailClosed(t *testing.T) {
 	_, api := humatest.New(t)
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)

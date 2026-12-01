@@ -3,7 +3,6 @@ package console_test
 import (
 	"bytes"
 	"context"
-	"database/sql"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -18,7 +17,6 @@ import (
 	"testing"
 
 	"github.com/google/uuid"
-	_ "github.com/mattn/go-sqlite3" // registers the "sqlite3" driver
 	"github.com/plexusone/connectforge/egress"
 	"github.com/plexusone/connectforge/provider"
 	"github.com/plexusone/connectforge/provider/apikey"
@@ -30,6 +28,7 @@ import (
 	"github.com/plexusone/systemforge/authz"
 	"github.com/plexusone/systemforge/connections"
 	"github.com/plexusone/systemforge/console"
+	"github.com/plexusone/systemforge/internal/sqlitedb"
 	"github.com/plexusone/systemforge/keys"
 )
 
@@ -400,7 +399,7 @@ func openConnections(t *testing.T, e *env) *connections.Connections {
 		t.Fatal(err)
 	}
 
-	db, err := sql.Open("sqlite3", "file:"+filepath.Join(t.TempDir(), "sf.db")+"?_fk=1&_txlock=immediate&_busy_timeout=10000")
+	db, err := sqlitedb.Open("file:" + filepath.Join(t.TempDir(), "sf.db") + "?_txlock=immediate&_busy_timeout=10000")
 	if err != nil {
 		t.Fatal(err)
 	}

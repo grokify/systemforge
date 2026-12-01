@@ -13,12 +13,10 @@ import (
 	"github.com/plexusone/systemforge/authz"
 	"github.com/plexusone/systemforge/authz/providertest"
 	"github.com/plexusone/systemforge/authz/rebac/spicedb"
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	"github.com/plexusone/systemforge/identity/ent/principal"
 	"github.com/plexusone/systemforge/identity/organization"
 	"github.com/plexusone/systemforge/identity/resourcegrant"
-
-	_ "github.com/mattn/go-sqlite3"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 // grantDemoVocabulary registers the providertest resource type with its
@@ -65,7 +63,7 @@ func TestIntegration_ResourceGrants(t *testing.T) {
 		t.Fatalf("failed to write schema: %v", err)
 	}
 
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)

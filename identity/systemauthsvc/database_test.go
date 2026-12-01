@@ -12,7 +12,7 @@ import (
 )
 
 func TestOpenDatabaseDrivers(t *testing.T) {
-	if !slices.Contains(sql.Drivers(), "pgx") || !slices.Contains(sql.Drivers(), "sqlite3") {
+	if !slices.Contains(sql.Drivers(), "pgx") || !slices.Contains(sql.Drivers(), "sqlite") {
 		t.Fatalf("drivers not registered: %v", sql.Drivers())
 	}
 	// Opening is lazy: a postgres DSN yields a client without connecting.

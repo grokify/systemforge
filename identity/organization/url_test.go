@@ -5,15 +5,13 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/google/uuid"
-
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	"github.com/plexusone/systemforge/identity/organization"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 func TestOrganizationURLsMustBeHTTPS(t *testing.T) {
 	ctx := context.Background()
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)

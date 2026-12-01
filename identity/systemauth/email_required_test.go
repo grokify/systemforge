@@ -7,9 +7,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	"github.com/plexusone/systemforge/identity/ent/principal"
 	principalsvc "github.com/plexusone/systemforge/identity/principal"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 // TestHumansStillRequireEmail verifies that making the email column
@@ -17,7 +17,7 @@ import (
 // only managed principals may omit an email (ADR-005).
 func TestHumansStillRequireEmail(t *testing.T) {
 	ctx := context.Background()
-	db := enttest.Open(t, "sqlite3", "file:"+uuid.NewString()+"?mode=memory&cache=shared&_fk=1")
+	db := sqlitetest.Client(t, sqlitetest.Memory())
 	t.Cleanup(func() {
 		if err := db.Close(); err != nil {
 			t.Errorf("close: %v", err)

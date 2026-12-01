@@ -14,8 +14,8 @@ import (
 	"golang.org/x/crypto/bcrypt"
 
 	"github.com/plexusone/systemforge/identity/ent"
-	"github.com/plexusone/systemforge/identity/ent/enttest"
 	"github.com/plexusone/systemforge/identity/ent/oauthapp"
+	"github.com/plexusone/systemforge/internal/sqlitetest"
 )
 
 const (
@@ -25,7 +25,7 @@ const (
 
 func newEntTestClient(t *testing.T, name string) *ent.Client {
 	t.Helper()
-	client := enttest.Open(t, "sqlite3", "file:"+name+"?mode=memory&cache=shared&_fk=1")
+	client := sqlitetest.Client(t, "file:"+name+"?mode=memory&cache=shared")
 	t.Cleanup(func() {
 		if err := client.Close(); err != nil {
 			t.Errorf("close: %v", err)
