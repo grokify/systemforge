@@ -59,7 +59,7 @@ Send the proof for `POST` at the token endpoint, the issuer plus
 
 ```http
 POST /oauth/token HTTP/1.1
-Host: auth.example.com
+Host: account.example.com
 Content-Type: application/x-www-form-urlencoded
 Authorization: Basic <client credentials>
 DPoP: eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7Li4ufX0...
@@ -120,7 +120,7 @@ if err != nil {
 }
 
 // Token request: no access token, so no ath.
-proof, err := dpop.CreateProof(key, http.MethodPost, "https://auth.example.com/oauth/token")
+proof, err := dpop.CreateProof(key, http.MethodPost, "https://account.example.com/oauth/token")
 
 // API call: bind the proof to the token, and carry a nonce when asked.
 proof, err = dpop.CreateProofWithOptions(key, http.MethodGet, "https://api.example.com/v1/reports",
@@ -196,7 +196,7 @@ binding is what makes a leaked token useless.
 
 ```go
 cfg := publicclient.Config{
-	Issuer:   "https://auth.example.com",
+	Issuer:   "https://account.example.com",
 	ClientID: "reports-cli",
 	Store:    publicclient.FileStore{Path: filepath.Join(configDir, "reports", "credentials.json")},
 }

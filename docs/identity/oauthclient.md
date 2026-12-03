@@ -93,7 +93,7 @@ Enterprise):
 gh := cfoauth.NewGitHubConnector(cfoauth.ProviderConfig{
     ClientID:     os.Getenv("GITHUB_CLIENT_ID"),
     ClientSecret: os.Getenv("GITHUB_CLIENT_SECRET"),
-    RedirectURL:  "https://auth.example.com/login/github/callback",
+    RedirectURL:  "https://account.example.com/login/github/callback",
 })
 
 verifier := oauth2.GenerateVerifier()
@@ -308,7 +308,7 @@ ccConfig := cfoauth.SystemAuthConfig{
         RedirectURL:  "http://localhost:8080/auth/oauth/systemauth/callback",
         Scopes:       []string{"openid", "profile", "email"},
     },
-    BaseURL: "https://auth.example.com",
+    BaseURL: "https://account.example.com",
 }
 
 oauth2Config := ccConfig.OAuth2Config()

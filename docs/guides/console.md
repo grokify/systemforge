@@ -6,6 +6,25 @@ its members, roles and access as they join. SystemAuth serves it under
 `/console` on its own host, signed in with the SystemAuth login session. The
 design is [ADR-018](../design/adrs/ADR-018-organization-console.md).
 
+## What people call it
+
+People see the console as **Settings**, in every application: the profile
+menu's Settings entry opens it, and its header says Settings. "Console" is its
+name in code, configuration and paths only. "Admin" is not used either, since
+members open it too, for their own connections, plan and account.
+
+- **Settings is shared.** An application names its own options page after
+  what it holds, such as Branding or Notifications, so that there is one
+  Settings.
+- **Its host is `account.`**, as in `account.example.com`, the SystemAuth
+  host that people sign in on.
+- **Organization and Account.** The organization's pages are grouped under
+  Organization; the person's own pages join them under Account.
+
+systemforge-web's
+[writing an application](https://plexusone.github.io/systemforge-web/guides/writing-an-application/#5-settings)
+guide shows the profile menu entry and the links.
+
 ## Enable the console
 
 Add a `console` section to the SystemAuth configuration. The console signs
@@ -83,13 +102,14 @@ A link can carry a return address, which the pages check with
 `/console/api/v1/return-to` before sending the person back:
 
 ```text
-https://auth.example.com/console/orgs/{org}/connections/new?provider=cloudflare&return_to=https://app.example.com/sites/new
+https://account.example.com/console/orgs/{org}/connections/new?provider=cloudflare&return_to=https://app.example.com/sites/new
 ```
 
 `return_to` passes when it is a path on the SystemAuth host or a URL on one
 of `social_login.allowed_redirect_origins`.
 
 An application can link to the console from its chrome by listing it in the
-app catalog with the ID `console` and the console's URL. Nobody holds a role
-"in" it as a product, so product switchers leave it out; a shell can offer it
-as an organization settings entry instead.
+app catalog with the ID `console`, the name `Settings` and the console's URL,
+such as `https://account.example.com/console`. Nobody holds a role "in" it as
+a product, so product switchers leave it out; `@plexusone/shell`'s profile
+menu shows it as Settings, at the current organization.

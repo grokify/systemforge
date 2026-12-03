@@ -26,8 +26,10 @@ Read this before choosing embedding over the standalone binary.
 Embedding is reasonable when the host runs a small set of first-party
 applications from one codebase and one deployment pipeline, and running a
 separate service is not worth the operational cost. Keep SystemAuth on its
-own host name (`auth.example.com`) so its `__Host-` cookies are not shared
-with the applications. Prefer the standalone binary when third-party code runs
+own host name so its `__Host-` cookies are not shared with the applications.
+Name it `account.`, as in `account.example.com`: people see it while signing
+in and in Settings, where they manage their account and organization, so it
+should say what they are there for. Prefer the standalone binary when third-party code runs
 in the host or when the applications deploy independently.
 
 ## Setup
@@ -69,7 +71,7 @@ if err != nil {
 }
 
 mux := http.NewServeMux()
-mux.Handle("auth.example.com/", auth.Handler())
+mux.Handle("account.example.com/", auth.Handler())
 mux.Handle("app.example.com/", appHandler)
 ```
 

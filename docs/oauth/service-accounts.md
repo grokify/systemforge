@@ -59,7 +59,7 @@ notes-server service-account key add sa_01jbk2... --out ci-publisher.pem
 # private key: ci-publisher.pem (keep it secret; it is not stored anywhere else)
 #
 # The workload needs:
-#   issuer:  https://auth.example.com
+#   issuer:  https://account.example.com
 #   account: sa_01jbk2...
 #   key ID:  2Yk...
 ```
@@ -100,7 +100,7 @@ if err != nil {
 	return err
 }
 c, err := serviceclient.New(ctx, serviceclient.Config{
-	Issuer:     "https://auth.example.com",
+	Issuer:     "https://account.example.com",
 	Account:    "sa_01jbk2...",
 	KeyID:      "2Yk...",
 	PrivateKey: key,

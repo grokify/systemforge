@@ -52,7 +52,7 @@ application shares. This section shows the parts it is built from.
 import "github.com/plexusone/systemforge/identity/relyingparty"
 
 client, err := relyingparty.NewClient(ctx, relyingparty.Config{
-    Issuer:      "https://auth.example.com",
+    Issuer:      "https://account.example.com",
     ClientID:    "my-app",
     RedirectURL: "https://app.example.com/bff/auth/callback",
     // ClientSecret: os.Getenv("SYSTEMAUTH_CLIENT_SECRET"), // confidential clients
@@ -158,7 +158,7 @@ so the next sign-in would resume it without asking who the user is. A client
 that sends `Accept: application/json` with `POST /bff/auth/logout` gets:
 
 ```json
-{"signOut": {"url": "https://auth.example.com/logout", "returnTo": "https://app.example.com/"}}
+{"signOut": {"url": "https://account.example.com/logout", "returnTo": "https://app.example.com/"}}
 ```
 
 It then submits a form, `POST` to `url` with a `return_to` field of
@@ -498,7 +498,7 @@ listed in `AcceptedClientIDs`:
 
 ```go
 client, err := relyingparty.NewClient(ctx, relyingparty.Config{
-    Issuer:            "https://auth.example.com",
+    Issuer:            "https://account.example.com",
     ClientID:          "my-app",
     RedirectURL:       "https://app.example.com/bff/auth/callback",
     AcceptedClientIDs: []string{"my-app", "reporting-service"},

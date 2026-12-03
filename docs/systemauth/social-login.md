@@ -123,7 +123,7 @@ when `tokens.hmac_secret` is set ([Deploying SystemAuth](deployment.md#token-hma
 ## Configuration
 
 ```yaml
-issuer: https://auth.example.com
+issuer: https://account.example.com
 
 social_login:
   github:
@@ -219,7 +219,7 @@ sign-in. The callback then attaches that provider identity to the account:
 
 An application links to the page from its own account settings with
 `return_to`, such as
-`https://auth.example.com/account/sign-in-methods?return_to=https://app.example.com/settings`.
+`https://account.example.com/account/sign-in-methods?return_to=https://app.example.com/settings`.
 `return_to` passes the same allowlist as sign-in's: a path on the issuer, or
 an origin in `allowed_redirect_origins`. A valid one shows a **Back to**
 link named by `signed_out_name`, or by its host when that is not set, and is

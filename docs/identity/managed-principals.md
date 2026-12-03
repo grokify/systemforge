@@ -301,7 +301,7 @@ the standard library and `uuid` only:
 ```go
 // rp is the application's relyingparty.Client: its Transport presents the
 // manager's DPoP-bound session token with a proof by the application's key.
-mp := mpclient.New("https://auth.example.com/managed-principals",
+mp := mpclient.New("https://account.example.com/managed-principals",
     &http.Client{Transport: rp.Transport(nil)})
 
 id, err := mp.Create(ctx, managerToken, mpclient.CreateInput{

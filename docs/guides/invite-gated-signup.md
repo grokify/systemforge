@@ -17,7 +17,7 @@ sign-up is never told why, and lands on the waitlist.
 
 ## What an invited person sees
 
-1. They open an invite link, `https://auth.example.com/signup?code=…`.
+1. They open an invite link, `https://account.example.com/signup?code=…`.
 2. SystemAuth shows **You're invited** with a button per provider. A code
    that cannot be used (used up, expired or revoked) gets one notice, whatever
    the reason, and a link to the waitlist.

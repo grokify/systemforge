@@ -124,7 +124,7 @@ when it is not on the command line:
 |------|-------------|---------|-------|
 | `--config`, `-c` | `SYSTEMAUTH_CONFIG` | — | YAML/JSON config; `${ENV}` references are expanded (see [Secrets](#secrets)) |
 | `--addr` | `SYSTEMAUTH_ADDR` | `:8080` | e.g. `127.0.0.1:8081` behind a proxy (`--listen` is a deprecated alias) |
-| `--issuer` | `SYSTEMAUTH_ISSUER` | config | Public URL, e.g. `https://auth.example.com` |
+| `--issuer` | `SYSTEMAUTH_ISSUER` | config | Public URL, e.g. `https://account.example.com` |
 | `--signing-key-file` | `SYSTEMAUTH_SIGNING_KEY_FILE` | config | PEM RSA key (PKCS#1 or PKCS#8, ≥ 2048 bits) |
 | — | `SYSTEMAUTH_SIGNING_KEY` | — | PEM key content (never a flag: command lines are visible to other users) |
 | `--key-id` | `SYSTEMAUTH_KEY_ID` | key thumbprint | JWKS `kid` |
@@ -455,7 +455,7 @@ systemd splits `$SYSTEMAUTH_ARGS` into words, so the flags can live in the
 environment file. `/etc/systemauth/config.yaml`:
 
 ```yaml
-issuer: https://auth.example.com
+issuer: https://account.example.com
 database:
   driver: postgres
   dsn: ${DATABASE_URL}
@@ -485,7 +485,7 @@ Caddy terminates TLS and proxies to the loopback listener, replacing
 `X-Forwarded-For` with the client's address:
 
 ```
-auth.example.com {
+account.example.com {
     reverse_proxy 127.0.0.1:8081 {
         header_up X-Forwarded-For {client_ip}
     }

@@ -38,7 +38,7 @@ import "github.com/plexusone/systemforge/identity/systemauth"
 
 // Create embedded OAuth server
 server, err := systemauth.NewEmbedded(systemauth.Config{
-    Issuer: "https://auth.example.com",
+    Issuer: "https://account.example.com",
 })
 
 // Get all providers

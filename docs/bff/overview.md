@@ -214,7 +214,7 @@ import "golang.org/x/oauth2"
 oauthCfg := &oauth2.Config{
     ClientID:     "my-app",
     ClientSecret: clientSecret,
-    Endpoint:     oauth2.Endpoint{TokenURL: "https://auth.example.com/oauth/token"},
+    Endpoint:     oauth2.Endpoint{TokenURL: "https://account.example.com/oauth/token"},
 }
 
 OnRefresh: func(ctx context.Context, session *bff.Session) (*bff.TokenRefreshResult, error) {
